@@ -590,6 +590,159 @@ y cuando vayas a buscar hace un accesos tipo tabla hash y pam
 
 /*--------------------------------------------------------------------------------------------------------------------------------------*/
 
+/*
+// PARA PROBAR SI EL FUERZA BRUTA + AUXILIAR FUNCIONA
+#include "graph_finds.h"
+
+int main() {
+
+	Graph_Finds<char, int> g(true);
+
+
+	int nA = g.AddNode('A');
+	int nB = g.AddNode('B');
+	int nC = g.AddNode('C');
+	int nD = g.AddNode('D');
+	int nE = g.AddNode('E');
+	int nX = g.AddNode('X');
+
+
+	g.AddEdge(nA, nB, 3);
+	g.AddEdge(nA, nC, 7);
+	g.AddEdge(nB, nC, 1);
+	g.AddEdge(nB, nD, 4);
+	g.AddEdge(nD, nX, 2);
+	g.AddEdge(nC, nE, 2);
+	g.AddEdge(nE, nD, 5);
+	g.AddEdge(nE, nX, 3);
+
+	cout << "BUSQUEDA DE A -> X" << endl;
+
+	vector<int> mejor_camino = g.findPath(nA, nX);
+
+	for (int i = 0; i < mejor_camino.size(); i++) {
+		cout << g.getNode(mejor_camino[i]).value << " ";
+	}
+	cout << endl;
+
+	cout << "BUSQUEDA DE X -> A" << endl;
+
+	vector<int> otro_camino = g.findPath(nX, nA);
+
+	for (int i = 0; i < otro_camino.size(); i++) {
+		cout << g.getNode(otro_camino[i]).value << " ";
+	}
+	cout << endl;
+	
+
+}
+*/
+
+/*
+
+// GRAPH_FINDS.H
+#pragma once
+#include "graph.h"
+
+
+template <typename N, typename E>
+class Graph_Finds : public Graph<N,E>{
+
+
+public:
+
+	Graph_Finds(bool d = false) : Graph<N, E>(d) {
+
+	}
+
+
+	vector<int> findPath(int f, int r) {
+
+
+		vector<int> camino_actual;
+		camino_actual.push_back(f);
+		E peso_acumulado = 0;
+		vector<int> mejor_camino;
+		E mejor_peso = 0;
+
+
+		CaminoRecursivo(f, r, camino_actual , peso_acumulado , mejor_camino , mejor_peso);
+
+		return mejor_camino;
+
+	}
+	//aux
+	void CaminoRecursivo(int nodo_actual, int to, vector<int>& camino_actual, E peso_acum, vector<int>& mejor_camino, E& mejor_peso) {
+
+		if (nodo_actual == to) {
+			if (mejor_camino.empty() || peso_acum < mejor_peso) {
+				mejor_camino = camino_actual;
+				mejor_peso = peso_acum;
+			}
+	
+			return;
+		}
+
+		for (auto i = this->nodos[nodo_actual].aristas.begin(); i != this->nodos[nodo_actual].aristas.end(); i++) {
+
+			bool encontrado = false;
+
+			for (int k = 0; k < camino_actual.size(); k++) {
+
+				if ((*i).to == camino_actual[k]) {
+					encontrado = true;
+				}
+			}
+
+			if (encontrado) {
+				continue;
+			}
+
+			camino_actual.push_back((*i).to);
+
+			CaminoRecursivo((*i).to, to, camino_actual, (peso_acum + (*i).data), mejor_camino, mejor_peso);
+
+			camino_actual.pop_back();
+
+		}
+
+	}
+
+
+
+
+
+
+
+	void precalcAllPaths() {
+
+	}
+
+	vector<int> findPathFromPreCalc(int f, int r) {
+
+		vector<int> camino;
+
+		return camino;
+	}
+
+};
+
+
+
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /*
 
