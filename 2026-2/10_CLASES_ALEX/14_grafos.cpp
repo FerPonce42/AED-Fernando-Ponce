@@ -639,14 +639,21 @@ int main() {
 */
 
 /*
-
-// GRAPH_FINDS.H
 #pragma once
 #include "graph.h"
+#include <map>
 
 
 template <typename N, typename E>
-class graph_finds : public Graph<N,E> {
+class graph_finds : public Graph<N, E> {
+
+
+protected:
+
+	// matriz manual:
+	vector<vector<vector<int>>> tabla;
+	//matriz con #map
+	map<pair<int, int>, vector<int>> tablaMap;
 
 
 public:
@@ -655,7 +662,76 @@ public:
 
 	}
 
+	// iterativo: todo dentro de la funcion, sin auxiliar y sin recursion
+	vector<int> findPathIterativo(int from, int to) {
 
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> camino_actual;
+		vector<E> pesos;
+		vector<typename list<Edge<E>>::iterator> iteradores;
+
+		E peso_inicial = 0;
+		camino_actual.push_back(from);
+		pesos.push_back(peso_inicial);
+		iteradores.push_back(this->nodes[from].edges.begin());
+
+		vector<int> mejor_camino;
+		E mejor_peso = 0;
+
+		while (!camino_actual.empty()) {
+
+			int nodo_actual = camino_actual.back();
+
+			if (nodo_actual == to) {
+				if (mejor_camino.empty() || pesos.back() < mejor_peso) {
+					mejor_camino = camino_actual;
+					mejor_peso = pesos.back();
+				}
+
+				camino_actual.pop_back();
+				pesos.pop_back();
+				iteradores.pop_back();
+				continue;
+			}
+
+			if (iteradores.back() == this->nodes[nodo_actual].edges.end()) {
+
+				camino_actual.pop_back();
+				pesos.pop_back();
+				iteradores.pop_back();
+				continue;
+			}
+
+			auto i = iteradores.back();
+			iteradores.back()++;
+
+			bool encontrado = false;
+
+			for (int k = 0; k < camino_actual.size(); k++) {
+
+				if ((*i).to == camino_actual[k]) {
+					encontrado = true;
+				}
+			}
+
+			if (encontrado) {
+				continue;
+			}
+
+			camino_actual.push_back((*i).to);
+			pesos.push_back(pesos.back() + (*i).data);
+			iteradores.push_back(this->nodes[(*i).to].edges.begin());
+
+		}
+
+		return mejor_camino;
+	}
+
+
+
+	// llama al recursivo
 	vector<int> findPath(int from, int to) {
 
 		this->validateVertex(from);
@@ -715,20 +791,57 @@ public:
 
 
 
-
+	// con tabla manual
 	void precalcAllPaths() {
 
+		tabla.assign(this->numVertices, vector<vector<int>>(this->numVertices));
+
+		for (int i = 0; i < this->numVertices; i++) {
+
+			for (int j = 0; j < this->numVertices; j++) {
+
+				tabla[i][j] = findPath(i, j);
+			}
+		}
+	}
+	// con map
+	void precalcAllPathsMAP() {
+
+		tablaMap.clear();
+
+		for (int i = 0; i < this->numVertices; i++) {
+
+			for (int j = 0; j < this->numVertices; j++) {
+
+				tablaMap[make_pair(i, j)] = findPath(i, j);
+			}
+		}
 	}
 
+
+	// el llamado a la tabla normal
 	vector<int> findPathFromPreCalc(int from, int to) {
 
-		vector<int> path;
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> path = tabla[from][to];
+
+		return path;
+	}
+
+	// el llamado pero si usasmos map
+	vector<int> findPathFromPreCalcMAP(int from, int to) {
+
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> path = tablaMap[make_pair(from, to)];
 
 		return path;
 	}
 
 };
-
 
 
 */
