@@ -596,32 +596,32 @@ y cuando vayas a buscar hace un accesos tipo tabla hash y pam
 
 int main() {
 
-	Graph_Finds<char, int> g(true);
+	graph_finds<char, int> g(true);
 
 
-	int nA = g.AddNode('A');
-	int nB = g.AddNode('B');
-	int nC = g.AddNode('C');
-	int nD = g.AddNode('D');
-	int nE = g.AddNode('E');
-	int nX = g.AddNode('X');
+	int nA = g.addNode('A');
+	int nB = g.addNode('B');
+	int nC = g.addNode('C');
+	int nD = g.addNode('D');
+	int nE = g.addNode('E');
+	int nX = g.addNode('X');
 
 
-	g.AddEdge(nA, nB, 3);
-	g.AddEdge(nA, nC, 7);
-	g.AddEdge(nB, nC, 1);
-	g.AddEdge(nB, nD, 4);
-	g.AddEdge(nD, nX, 2);
-	g.AddEdge(nC, nE, 2);
-	g.AddEdge(nE, nD, 5);
-	g.AddEdge(nE, nX, 3);
+	g.addEdge(nA, nB, 3);
+	g.addEdge(nA, nC, 7);
+	g.addEdge(nB, nC, 1);
+	g.addEdge(nB, nD, 4);
+	g.addEdge(nD, nX, 2);
+	g.addEdge(nC, nE, 2);
+	g.addEdge(nE, nD, 5);
+	g.addEdge(nE, nX, 3);
 
 	cout << "BUSQUEDA DE A -> X" << endl;
 
 	vector<int> mejor_camino = g.findPath(nA, nX);
 
 	for (int i = 0; i < mejor_camino.size(); i++) {
-		cout << g.getNode(mejor_camino[i]).value << " ";
+		cout << g.getNode(mejor_camino[i]).data << " ";
 	}
 	cout << endl;
 
@@ -630,10 +630,10 @@ int main() {
 	vector<int> otro_camino = g.findPath(nX, nA);
 
 	for (int i = 0; i < otro_camino.size(); i++) {
-		cout << g.getNode(otro_camino[i]).value << " ";
+		cout << g.getNode(otro_camino[i]).data << " ";
 	}
 	cout << endl;
-	
+
 
 }
 */
@@ -646,27 +646,29 @@ int main() {
 
 
 template <typename N, typename E>
-class Graph_Finds : public Graph<N,E>{
+class graph_finds : public Graph<N,E> {
 
 
 public:
 
-	Graph_Finds(bool d = false) : Graph<N, E>(d) {
+	graph_finds(bool dir = false) : Graph<N, E>(dir) {
 
 	}
 
 
-	vector<int> findPath(int f, int r) {
+	vector<int> findPath(int from, int to) {
 
+		this->validateVertex(from);
+		this->validateVertex(to);
 
 		vector<int> camino_actual;
-		camino_actual.push_back(f);
+		camino_actual.push_back(from);
 		E peso_acumulado = 0;
 		vector<int> mejor_camino;
 		E mejor_peso = 0;
 
 
-		CaminoRecursivo(f, r, camino_actual , peso_acumulado , mejor_camino , mejor_peso);
+		CaminoRecursivo(from, to, camino_actual, peso_acumulado, mejor_camino, mejor_peso);
 
 		return mejor_camino;
 
@@ -679,11 +681,11 @@ public:
 				mejor_camino = camino_actual;
 				mejor_peso = peso_acum;
 			}
-	
+
 			return;
 		}
 
-		for (auto i = this->nodos[nodo_actual].aristas.begin(); i != this->nodos[nodo_actual].aristas.end(); i++) {
+		for (auto i = this->nodes[nodo_actual].edges.begin(); i != this->nodes[nodo_actual].edges.end(); i++) {
 
 			bool encontrado = false;
 
@@ -718,11 +720,11 @@ public:
 
 	}
 
-	vector<int> findPathFromPreCalc(int f, int r) {
+	vector<int> findPathFromPreCalc(int from, int to) {
 
-		vector<int> camino;
+		vector<int> path;
 
-		return camino;
+		return path;
 	}
 
 };
@@ -757,49 +759,49 @@ struct Coord {
 };
 
 
-ostream& operator<<(ostream& out, const Coord& c) {
+ostream& operator<<(ostream& os, const Coord& c) {
 
-	out << "[" << c.x << "," << c.y << "]";
+	os << "[" << c.x << "," << c.y << "]";
 
-	return out;
+	return os;
 }
 
 
 
 int main() {
-	// en este caso no hay constructor por mera decisión. Otra forma:
 
 	Graph<Coord, int> g;
 
-	//{0,0}, {3,4}, {6,0} y {3,-4}
-
-	int n0 = g.AddNode({0,0});
-	int n1 = g.AddNode({ 3,4 });
-	int n2 = g.AddNode({ 6,0 });
-	int n3 = g.AddNode({ 3,-4 });
+	int a = g.addNode({0, 0});
+	int b = g.addNode({3, 4});
+	int c = g.addNode({6, 0});
+	int d = g.addNode({3, -4});
 
 
-	g.AddEdge(n0, n1, 5);
-	g.AddEdge(n0, n3, 5);
-	g.AddEdge(n1, n2, 5);
-	g.AddEdge(n3, n2, 5);
-	
+	g.addEdge(a, b, 5);
+	g.addEdge(a, d, 5);
+	g.addEdge(b, c, 5);
+	g.addEdge(d, c, 5);
 
-	cout << "GRAFO, CON COORD (STRUCT): " << endl;
+
+	cout << "Initial:\n";
 	g.print();
-	cout << "--------------- " << endl;
-	cout << g.hasEdge(n0, n1) << endl;
-	cout << g.hasEdge(n1, n3) << endl;
-	cout << "--------------- " << endl;
-	g.RemEdge(n0, n1);
+
+	cout << "\nhasEdge(a, b): " << g.hasEdge(a, b) << "\n";
+	cout << "hasEdge(b, d): " << g.hasEdge(b, d) << "\n";
+
+	g.removeEdge(a, b);
+	cout << "\nAfter removeEdge(a, b):\n";
 	g.print();
-	cout << "--------------- " << endl;
-	cout << g.hasEdge(n0, n1) << endl;
-	cout << "--------------- " << endl;
-	g.RemoveNode(n3);
+	cout << "hasEdge(a, b): " << g.hasEdge(a, b) << "\n";
+
+	g.removeNode(d);
+	cout << "\nAfter removeNode(d):\n";
 	g.print();
-	cout << "--------------- " << endl;
-	cout << g.vertexCount() << endl;
+
+	cout << "\nvertexCount: " << g.vertexCount() << "\n";
+
+	return 0;
 }
 
 
@@ -820,23 +822,24 @@ int main() {
 
 	Graph<char, int> g;
 
-	int nodoA = g.AddNode('A');
-	int nodoB = g.AddNode('B');
-	int nodoC = g.AddNode('C');
-	int nodoD = g.AddNode('D');
+	int a = g.addNode('A');
+	int b = g.addNode('B');
+	int c = g.addNode('C');
+	int d = g.addNode('D');
 
-	g.AddEdge(nodoA, nodoB, 5);
-	g.AddEdge(nodoA, nodoC, 3);
-	g.AddEdge(nodoB, nodoD, 7);
-	g.AddEdge(nodoC, nodoD, 2);
+	g.addEdge(a, b, 5);
+	g.addEdge(a, c, 3);
+	g.addEdge(b, d, 7);
+	g.addEdge(c, d, 2);
 
-	cout << "VERIFICAR QUE FUNCIONE ESTA MIERDA: " << endl;
+	cout << "Initial:\n";
 	g.print();
 
-	g.RemoveNode(nodoB);
-	cout << "Quitar B:  " << endl;
+	g.removeNode(b);
+	cout << "\nAfter removeNode(b):\n";
 	g.print();
 
+	return 0;
 }
 
 */
@@ -853,6 +856,7 @@ int main() {
 #include <iostream>
 #include <vector>
 #include <list>
+#include <cassert>
 
 using namespace std;
 
@@ -877,37 +881,37 @@ template<typename N, typename E>
 class Node {
 public:
 	int index;
-	N value;
-	list<Edge<E>> aristas;
+	N data;
+	list<Edge<E>> edges;
 
-	Node(int i, N v) {
+	Node(int i, N d) {
 
 		index = i;
-		value = v;
+		data = d;
 	}
 
-	void AddEdge(int t, E d) {
+	void addEdge(int to, E d) {
 
-		Edge<E> e(index, t, d);
+		Edge<E> e(index, to, d);
 
-		aristas.push_back(e);
+		edges.push_back(e);
 
 	}
 
-	void RemEdge(int t) {
+	void removeEdge(int to) {
 
-		for (auto i = aristas.begin(); i != aristas.end(); i++) {
-			if ((*i).to == t) {
-				aristas.erase(i);
+		for (auto i = edges.begin(); i != edges.end(); i++) {
+			if ((*i).to == to) {
+				edges.erase(i);
 				return;
 			}
 		}
 	}
 
-	bool hasEdge(int t) {
+	bool hasEdge(int to) {
 
-		for (auto i = aristas.begin(); i != aristas.end(); i++) {
-			if ((*i).to == t) {
+		for (auto i = edges.begin(); i != edges.end(); i++) {
+			if ((*i).to == to) {
 				return true;
 			}
 		}
@@ -922,96 +926,111 @@ template<typename N, typename E>
 class Graph {
 protected:
 
-	int cant_nodos;
-	bool dirigido;
+	int numVertices;
+	bool directed;
 
-	vector<Node<N, E>> nodos;
+	vector<Node<N, E>> nodes;
 
 public:
 
-	Graph(bool d = false) {
-		cant_nodos = 0;
-		dirigido = d;
+	Graph(bool dir = false) {
+		numVertices = 0;
+		directed = dir;
 	}
 
 
-	int AddNode(N v) {
+	int addNode(N data) {
 
-		int pos = nodos.size();
+		int pos = nodes.size();
 
-		Node<N, E> nodo(pos, v);
+		Node<N, E> node(pos, data);
 
-		nodos.push_back(nodo);
+		nodes.push_back(node);
 
-		cant_nodos++;
+		numVertices++;
 
 		return pos;
 
 	}
 
-	void AddEdge(int f, int t, E d) {
+	void addEdge(int u, int v, E data) {
 
-		nodos[f].AddEdge(t, d);
+		validateVertex(u);
+		validateVertex(v);
 
-		if (!dirigido) {
-			nodos[t].AddEdge(f, d);
+		nodes[u].addEdge(v, data);
+
+		if (!directed) {
+			nodes[v].addEdge(u, data);
 		}
 
 	}
 
 
-	void RemEdge(int f, int t) {
+	void removeEdge(int u, int v) {
 
-		nodos[f].RemEdge(t);
+		validateVertex(u);
+		validateVertex(v);
 
-		if (!dirigido) {
-			nodos[t].RemEdge(f);
+		nodes[u].removeEdge(v);
+
+		if (!directed) {
+			nodes[v].removeEdge(u);
 		}
 	}
 
-	bool hasEdge(int f, int t) {
+	bool hasEdge(int u, int v) {
 
-		return nodos[f].hasEdge(t);
+		validateVertex(u);
+		validateVertex(v);
+
+		return nodes[u].hasEdge(v);
 
 	}
 
 	int vertexCount() {
-		return cant_nodos;
+		return numVertices;
 	}
 
 
-	Node<N, E>& getNode(int f) {
-		return nodos[f];
+	Node<N, E>& getNode(int u) {
+
+		validateVertex(u);
+
+		return nodes[u];
 	}
 
 
 	void print() {
 
-		for (int i = 0; i < nodos.size(); i++) {
+		for (int i = 0; i < nodes.size(); i++) {
 
-			cout << nodos[i].value << " -> ";
+			cout << nodes[i].data << " ->";
 
-			for (auto j = nodos[i].aristas.begin(); j != nodos[i].aristas.end(); j++) {
+			for (auto j = nodes[i].edges.begin(); j != nodes[i].edges.end(); j++) {
 
-				cout << nodos[(*j).to].value << "(" << (*j).data << ") ";
+				cout << " " << nodes[(*j).to].data << "(" << (*j).data << ")";
 
 			}
-			cout << endl;
+			cout << "\n";
 
 		}
 	}
 
-	void RemoveNode(int t) {
+	void removeNode(int u) {
+
+		validateVertex(u);
+
 		//matar aristas que apuntaban al nodo que matamos
-		for (int i = 0; i < nodos.size(); i++) {
+		for (int i = 0; i < nodes.size(); i++) {
 
-			auto j = nodos[i].aristas.begin();
+			auto j = nodes[i].edges.begin();
 
-			while (j != nodos[i].aristas.end()) {
+			while (j != nodes[i].edges.end()) {
 
-				if ((*j).to == t) {
+				if ((*j).to == u) {
 
-					j = nodos[i].aristas.erase(j);
+					j = nodes[i].edges.erase(j);
 
 				}
 				else {
@@ -1022,21 +1041,21 @@ public:
 		}
 
 		//matar al nodo
-		nodos.erase(nodos.begin() + t);
-		cant_nodos--;
+		nodes.erase(nodes.begin() + u);
+		numVertices--;
 
 
 		//arreglar a los nodos afectados por el desplazamiento
 
-		for (int i = 0; i < nodos.size(); i++) {
+		for (int i = 0; i < nodes.size(); i++) {
 
-			auto j = nodos[i].aristas.begin();
+			auto j = nodes[i].edges.begin();
 
-			while (j != nodos[i].aristas.end()) {
+			while (j != nodes[i].edges.end()) {
 
 				(*j).from = i; // actualizar los froms de las aristas.
 
-				if ((*j).to > t) {
+				if ((*j).to > u) {
 
 					(*j).to -= 1; //actualizar los tos de las aristas.
 
@@ -1044,11 +1063,18 @@ public:
 				j++;
 			}
 
-			nodos[i].index = i; // actualizar la pos de cada nodo existente.
+			nodes[i].index = i; // actualizar la pos de cada nodo existente.
 
 
 		}
 
+	}
+
+protected:
+
+	void validateVertex(int u) {
+
+		assert(u >= 0 && u < numVertices);
 	}
 };
 
