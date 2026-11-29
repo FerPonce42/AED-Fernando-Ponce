@@ -591,8 +591,63 @@ y cuando vayas a buscar hace un accesos tipo tabla hash y pam
 /*--------------------------------------------------------------------------------------------------------------------------------------*/
 
 /*
-// PARA PROBAR SI EL FUERZA BRUTA + AUXILIAR FUNCIONA
+// PARA PROBAR SI EL FUERZA BRUTA + AUXILIAR FUNCIONA y todo lo demas
+// GRAPH_FINDS_MAIN.CPP
 #include "graph_finds.h"
+#include <string>
+
+
+string texto(graph_finds<char, int>& g, const vector<int>& camino) {
+
+	string s = "";
+
+	for (int i = 0; i < camino.size(); i++) {
+
+		if (i > 0) {
+			s += " ";
+		}
+
+		s += g.getNode(camino[i]).data;
+	}
+
+	if (s == "") {
+		s = "(vacio)";
+	}
+
+	return s;
+}
+
+
+bool probar(graph_finds<char, int>& g, int desde, int hasta, string esperado) {
+
+	vector<int> p_recursivo = g.findPath(desde, hasta);
+	vector<int> p_iterativo = g.findPathIterativo(desde, hasta);
+	vector<int> p_tabla = g.findPathFromPreCalc(desde, hasta);
+
+	string t_recursivo = texto(g, p_recursivo);
+	string t_iterativo = texto(g, p_iterativo);
+	string t_tabla = texto(g, p_tabla);
+
+	bool ok = (t_recursivo == esperado && t_iterativo == esperado && t_tabla == esperado);
+
+	cout << g.getNode(desde).data << " -> " << g.getNode(hasta).data << endl;
+	cout << "  esperado:   " << esperado << endl;
+	cout << "  recursivo:  " << t_recursivo << endl;
+	cout << "  iterativo:  " << t_iterativo << endl;
+	cout << "  tabla:      " << t_tabla << endl;
+
+	if (ok) {
+		cout << "  OK" << endl;
+	}
+	else {
+		cout << "  FALLA" << endl;
+	}
+
+	cout << endl;
+
+	return ok;
+}
+
 
 int main() {
 
@@ -616,32 +671,105 @@ int main() {
 	g.addEdge(nE, nD, 5);
 	g.addEdge(nE, nX, 3);
 
-	cout << "BUSQUEDA DE A -> X" << endl;
 
-	vector<int> mejor_camino = g.findPath(nA, nX);
-
-	for (int i = 0; i < mejor_camino.size(); i++) {
-		cout << g.getNode(mejor_camino[i]).data << " ";
-	}
+	cout << "GRAFO:" << endl;
+	g.print();
 	cout << endl;
 
-	cout << "BUSQUEDA DE X -> A" << endl;
+	g.precalcAllPaths();
 
-	vector<int> otro_camino = g.findPath(nX, nA);
+	int correctos = 0;
+	int total = 0;
 
-	for (int i = 0; i < otro_camino.size(); i++) {
-		cout << g.getNode(otro_camino[i]).data << " ";
+	// esperado = camino de menor peso. En un empate, el primero que llega segun el orden de las listas
+
+	// empate de peso 9 con A B D X
+	total++;
+	if (probar(g, nA, nX, "A B C E X")) {
+		correctos++;
 	}
-	cout << endl;
 
+	// la arista directa A -> C pesa 7, por B pesa 4
+	total++;
+	if (probar(g, nA, nC, "A B C")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nD, "A B D")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nE, "A B C E")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nA, "A")) {
+		correctos++;
+	}
+
+	// empate de peso 6 con B D X
+	total++;
+	if (probar(g, nB, nX, "B C E X")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nC, nX, "C E X")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nE, nD, "E D")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nE, nX, "E X")) {
+		correctos++;
+	}
+
+	// grafo dirigido: no hay camino de vuelta
+	total++;
+	if (probar(g, nX, nA, "(vacio)")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nD, nA, "(vacio)")) {
+		correctos++;
+	}
+
+	cout << "Casos esperados correctos: " << correctos << " de " << total << endl;
+
+
+	int distintos = 0;
+
+	for (int i = 0; i < g.vertexCount(); i++) {
+
+		for (int j = 0; j < g.vertexCount(); j++) {
+
+			vector<int> a = g.findPath(i, j);
+			vector<int> b = g.findPathIterativo(i, j);
+			vector<int> c = g.findPathFromPreCalc(i, j);
+
+			if (a != b || a != c) {
+				distintos++;
+			}
+		}
+	}
+
+	cout << "Pares donde las 3 versiones difieren: " << distintos << " de " << g.vertexCount() * g.vertexCount() << endl;
 
 }
 */
 
 /*
+// EL FINDDDDDDDDDDDDDDDDDDDDDDDD BUSQUEDAS
 #pragma once
 #include "graph.h"
-#include <map>
 
 
 template <typename N, typename E>
@@ -652,8 +780,6 @@ protected:
 
 	// matriz manual:
 	vector<vector<vector<int>>> tabla;
-	//matriz con #map
-	map<pair<int, int>, vector<int>> tablaMap;
 
 
 public:
@@ -804,19 +930,6 @@ public:
 			}
 		}
 	}
-	// con map
-	void precalcAllPathsMAP() {
-
-		tablaMap.clear();
-
-		for (int i = 0; i < this->numVertices; i++) {
-
-			for (int j = 0; j < this->numVertices; j++) {
-
-				tablaMap[make_pair(i, j)] = findPath(i, j);
-			}
-		}
-	}
 
 
 	// el llamado a la tabla normal
@@ -826,17 +939,6 @@ public:
 		this->validateVertex(to);
 
 		vector<int> path = tabla[from][to];
-
-		return path;
-	}
-
-	// el llamado pero si usasmos map
-	vector<int> findPathFromPreCalcMAP(int from, int to) {
-
-		this->validateVertex(from);
-		this->validateVertex(to);
-
-		vector<int> path = tablaMap[make_pair(from, to)];
 
 		return path;
 	}
