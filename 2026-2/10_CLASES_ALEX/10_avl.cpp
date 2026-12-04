@@ -1,3 +1,4 @@
+
 /*
 
 El nombre proviene de AVL p
@@ -194,323 +195,370 @@ PRUEBAS:
 
 
 */
+
 #include <iostream>
 #include <algorithm>
+#include <initializer_list>
+
 using namespace std;
 
-template <class T>
-struct Nodo {
 
-	T valor;
-	int altura;
+//----------------------ESTRUCTURA DEL NODO----------------------
 
-	Nodo* right;
-	Nodo* left;
+struct Node {
 
-	
+    int value;
+    int altura;
+    Node* nodes[2];
 
-	Nodo(T v) {
-		valor = v;
-		right = nullptr;
-		left = nullptr;
-		altura = 1;
-	}
+    Node(int v) {
+        value = v;
+        altura = 1;
+        nodes[0] = nullptr;
+        nodes[1] = nullptr;
+    }
 
 };
 
 
-template <class T>
-struct AVL {
+//----------------------ARBOL BINARIO DE BUSQUEDA AVL----------------------
 
-	Nodo<T>* root;
+class CBinTree {
 
-	AVL() {
-		root = nullptr;
-	}
+private:
 
-	~AVL() {
-		destruir(root);
-	}
-
-	void destruir(Nodo<T>* n) {
-		if (n == nullptr) {
-			return;
-		}
-
-		destruir(n->left);
-		destruir(n->right);
-		delete n;
-	}
+    Node* root;
 
 
+    //----------------------FUNCIONES AVL----------------------
+
+    int mostrarAltura(Node* n) {
+
+        if (n == nullptr) {
+            return 0;
+        }
+
+        return n->altura;
+    }
 
 
-	int mostrarAltura(Nodo<T>* n); 
-	int mostrarFB(Nodo<T>* n);
+    int mostrarFB(Node* n) {
 
-	void actualizarAltura(Nodo<T>* n);
+        if (n == nullptr) {
+            return 0;
+        }
+
+        int hizq = mostrarAltura(n->nodes[0]);
+        int hder = mostrarAltura(n->nodes[1]);
+
+        return hder - hizq;
+    }
 
 
-	Nodo<T>* rotarL(Nodo<T>* n);
-	Nodo<T>* rotarR(Nodo<T>* n);
+    void actualizarAltura(Node* n) {
 
-	Nodo<T>* balancear(Nodo<T>* n);
+        if (n == nullptr) {
+            return;
+        }
 
-	Nodo<T>* ins(Nodo<T>* n, T v);
+        int hizq = mostrarAltura(n->nodes[0]);
+        int hder = mostrarAltura(n->nodes[1]);
+
+        n->altura = max(hizq, hder) + 1;
+    }
 
 
-	// para evitar re declaracion:
-	void ins(T v);
+    Node* rotarL(Node* n) {
 
-	// ver:
+        Node* sube = n->nodes[1];
 
-	void inorder(Nodo<T>* n);
+        n->nodes[1] = sube->nodes[0];
+        sube->nodes[0] = n;
 
+        actualizarAltura(n);
+        actualizarAltura(sube);
+
+        return sube;
+    }
+
+
+    Node* rotarR(Node* n) {
+
+        Node* sube = n->nodes[0];
+
+        n->nodes[0] = sube->nodes[1];
+        sube->nodes[1] = n;
+
+        actualizarAltura(n);
+        actualizarAltura(sube);
+
+        return sube;
+    }
+
+
+    Node* balancear(Node* n) {
+
+        if (n == nullptr) {
+            return nullptr;
+        }
+
+        int fb = mostrarFB(n);
+
+        // FULL DERECHA
+        if (fb == 2) {
+
+            if (mostrarFB(n->nodes[1]) < 0) {
+                n->nodes[1] = rotarR(n->nodes[1]);
+            }
+
+            return rotarL(n);
+        }
+
+        // FULL IZQUIERDA
+        else if (fb == -2) {
+
+            if (mostrarFB(n->nodes[0]) > 0) {
+                n->nodes[0] = rotarL(n->nodes[0]);
+            }
+
+            return rotarR(n);
+        }
+
+        return n;
+    }
+
+
+    //----------------------INSERCION AVL----------------------
+
+    Node* ins_r(Node* n, int x, bool& insertado) {
+
+        if (n == nullptr) {
+            insertado = true;
+            return new Node(x);
+        }
+
+        if (x > n->value) {
+            n->nodes[1] = ins_r(n->nodes[1], x, insertado);
+        }
+        else if (x < n->value) {
+            n->nodes[0] = ins_r(n->nodes[0], x, insertado);
+        }
+        else {
+            return n;
+        }
+
+        if (insertado) {
+            actualizarAltura(n);
+            return balancear(n);
+        }
+
+        return n;
+    }
+
+
+    //----------------------ELIMINACION AVL----------------------
+
+    Node* rem_r(Node* n, int x, bool& eliminado) {
+
+        if (n == nullptr) {
+            return nullptr;
+        }
+
+        if (x < n->value) {
+            n->nodes[0] = rem_r(n->nodes[0], x, eliminado);
+        }
+        else if (x > n->value) {
+            n->nodes[1] = rem_r(n->nodes[1], x, eliminado);
+        }
+        else {
+            eliminado = true;
+
+            // Caso 0 o 1 hijo
+            if (n->nodes[0] == nullptr || n->nodes[1] == nullptr) {
+
+                Node* hijo;
+
+                if (n->nodes[0] != nullptr) {
+                    hijo = n->nodes[0];
+                }
+                else {
+                    hijo = n->nodes[1];
+                }
+
+                delete n;
+                return hijo;
+            }
+
+            // Caso 2 hijos: usar el predecesor
+            Node* cand = n->nodes[0];
+
+            while (cand->nodes[1] != nullptr) {
+                cand = cand->nodes[1];
+            }
+
+            n->value = cand->value;
+
+            bool eliminadoPredecesor = false;
+            n->nodes[0] = rem_r(n->nodes[0], cand->value, eliminadoPredecesor);
+        }
+
+        if (eliminado) {
+            actualizarAltura(n);
+            return balancear(n);
+        }
+
+        return n;
+    }
+
+
+    //----------------------LIBERAR MEMORIA----------------------
+
+    void destruir(Node* n) {
+
+        if (n == nullptr) {
+            return;
+        }
+
+        destruir(n->nodes[0]);
+        destruir(n->nodes[1]);
+
+        delete n;
+    }
+
+
+public:
+
+    //----------------------CONSTRUCTOR Y DESTRUCTOR----------------------
+
+    CBinTree() {
+        root = nullptr;
+    }
+
+
+    ~CBinTree() {
+        destruir(root);
+        root = nullptr;
+    }
+
+
+    //----------------------OPERACIONES DEL XBST----------------------
+
+    bool find(int x, Node**& p) {
+
+        for (p = &root; *p && (*p)->value != x;
+             p = &((*p)->nodes[x > (*p)->value]));
+
+        return *p && (*p)->value == x;
+    }
+
+
+    //----------------------OPERACIONES AVL----------------------
+
+    bool ins(int x) {
+
+        bool insertado = false;
+
+        root = ins_r(root, x, insertado);
+
+        return insertado;
+    }
+
+
+    void ins(initializer_list<int> values) {
+
+        for (int x : values) {
+            ins(x);
+        }
+    }
+
+
+    bool rem(int x) {
+
+        bool eliminado = false;
+
+        root = rem_r(root, x, eliminado);
+
+        return eliminado;
+    }
+
+
+    //----------------------INFORMACION DEL AVL----------------------
+
+    void mostrarRaiz() {
+
+        if (root == nullptr) {
+            cout << "arbol vacio" << endl;
+            return;
+        }
+
+        cout << "root: " << root->value
+             << "  altura: " << root->altura
+             << "  FB: " << mostrarFB(root) << endl;
+
+        cout << "hijo izq: ";
+        if (root->nodes[0] != nullptr) {
+            cout << root->nodes[0]->value;
+        }
+        else {
+            cout << "-";
+        }
+
+        cout << "  hijo der: ";
+        if (root->nodes[1] != nullptr) {
+            cout << root->nodes[1]->value;
+        }
+        else {
+            cout << "-";
+        }
+
+        cout << endl;
+    }
 
 };
 
-template <class T>
-int AVL<T>::mostrarAltura(Nodo<T>* n) {
 
-	if (n == nullptr) {
-		return 0;
-	}
-	else {
-		return n->altura;
-	}
+//----------------------PRUEBAS AVL----------------------
 
+void pruebaAVL(const char* titulo, initializer_list<int> valores) {
 
+    CBinTree t;
+
+    for (int x : valores) {
+        t.ins(x);
+    }
+
+    cout << "=== " << titulo << " ===" << endl;
+    t.mostrarRaiz();
+    cout << endl;
 }
 
-template <class T>
-int AVL<T>::mostrarFB(Nodo<T>* n) {
-
-	int hizq = mostrarAltura(n->left);
-	int hder = mostrarAltura(n->right);
-
-	return hder - hizq;
-
-}
-
-template <class T>
-void AVL<T>::actualizarAltura(Nodo<T>* n) {
-
-	int hizq = mostrarAltura(n->left);
-	int hder = mostrarAltura(n->right);
-
-	n->altura = max(hizq, hder) + 1;
-
-}
-
-template <class T>
-Nodo<T>* AVL<T>::rotarL(Nodo<T>* n) {
-	// Me convierto en hijo izquierdo de mi hijo derecho
-
-	Nodo<T>* sube = n->right;
-
-	n->right = n->right->left;
-
-	sube->left = n;
-
-	actualizarAltura(n);
-	actualizarAltura(sube);
-
-
-	return sube;
-}
-
-/*
-	ROTAR L (cuando el peso es a la derecha) 
-	  30
-  20      50
-		40  70
-			  80
-*/
-
-
-template <class T>
-Nodo<T>* AVL<T>::rotarR(Nodo<T>* n) {
-	// Me convierto en hijo derecho de mi hijo izquierdo.
-
-	Nodo<T>* sube = n->left;
-
-	n->left = sube->right;
-
-	sube->right = n;
-
-	actualizarAltura(n);
-
-	actualizarAltura(sube);
-
-	return sube;
-
-}
-/*
-	ROTAR R (cuando el peso esta a la izquierda)
-
-		  80
-	  60      90
-	40  50
-  30
-
-*/
-
-
-template <class T>
-Nodo<T>* AVL<T>::balancear(Nodo<T>* n) {
-
-	// FULL DERECHA
-	if (mostrarFB(n) == 2) {
-
-		if (mostrarFB(n->right) < 0) { // cambio de signo?
-			n->right = rotarR(n->right);
-		}
-
-		return rotarL(n);
-	}
-	//FULL IZQUIERDA
-	else if (mostrarFB(n) == -2) {
-
-		if (mostrarFB(n->left) > 0) {
-			n->left = rotarL(n->left);
-		}
-
-		return rotarR(n);
-	}
-	else {
-		return n; // Nunca hubo desbalanceo, tons toma noma esto y no jodas
-	}
-
-
-}
-
-/*
-
-	ESTE HIJO DE PERRA
-		50
-	20      60
-  10  30
-	25
-
-*/
-template <class T>
-Nodo<T>* AVL<T>::ins(Nodo<T>* n, T v) {
-
-	if (n == nullptr) {
-		return new Nodo<T>(v);
-	}
-
-	if (v > n->valor) {
-		n->right = ins(n->right, v); // (guardarlos en varaibles pra que se aplique la recursivdad de ida y vuelta)
-	}
-	else if (v < n->valor) {
-		n->left = ins(n->left,v);
-	}
-
-	actualizarAltura(n);
-
-	return balancear(n);
-
-}
-
-template <class T>
-void AVL<T>::ins(T v) {
-	root = ins(root, v);
-}
-
-
-template <class T>
-void AVL<T>::inorder(Nodo<T>* n) {
-
-	if (n == nullptr) {
-		return;
-	}
-
-	inorder(n->left);
-	cout << n->valor <<" ";
-	inorder(n->right);
-}
-
-#include <string>
-
-template <class T>
-void mostrar(const string& titulo, AVL<T>& avl) {
-
-	cout << "=== " << titulo << " ===" << endl;
-	cout << "inorder: ";
-	avl.inorder(avl.root);
-	cout << endl;
-
-	if (avl.root == nullptr) {
-		cout << "arbol vacio" << endl << endl;
-		return;
-	}
-
-	cout << "root: " << avl.root->valor << "  altura: " << avl.root->altura << endl;
-
-	cout << "hijo izq: ";
-	if (avl.root->left != nullptr) cout << avl.root->left->valor;
-	else cout << "-";
-
-	cout << "  hijo der: ";
-	if (avl.root->right != nullptr) cout << avl.root->right->valor;
-	else cout << "-";
-
-	cout << endl << endl;
-}
 
 int main() {
 
-	{
-		AVL<int> avl;
-		avl.ins(10);
-		avl.ins(20);
-		avl.ins(30);
-		mostrar("TEST 1: RR (10, 20, 30)", avl);
-	}
+    // Caso 1: insercion con peso a la derecha (RR)
+    pruebaAVL("TEST 1: RR (10, 20, 30)", {10, 20, 30});
 
-	{
-		AVL<int> avl;
-		avl.ins(30);
-		avl.ins(20);
-		avl.ins(10);
-		mostrar("TEST 2: LL (30, 20, 10)", avl);
-	}
+    // Caso 2: insercion con peso a la izquierda (LL)
+    pruebaAVL("TEST 2: LL (30, 20, 10)", {30, 20, 10});
 
-	{
-		AVL<int> avl;
-		avl.ins(50);
-		avl.ins(20);
-		avl.ins(30);
-		mostrar("TEST 3: LR (50, 20, 30)", avl);
-	}
+    // Caso 3: insercion izquierda-derecha (LR)
+    pruebaAVL("TEST 3: LR (50, 20, 30)", {50, 20, 30});
 
-	{
-		AVL<int> avl;
-		avl.ins(10);
-		avl.ins(30);
-		avl.ins(20);
-		mostrar("TEST 4: RL (10, 30, 20)", avl);
-	}
+    // Caso 4: insercion derecha-izquierda (RL)
+    pruebaAVL("TEST 4: RL (10, 30, 20)", {10, 30, 20});
 
-	{
-		AVL<int> avl;
-		avl.ins(50);
-		avl.ins(20);
-		avl.ins(60);
-		avl.ins(10);
-		avl.ins(30);
-		avl.ins(25);
-		mostrar("TEST 5: LR con subarboles (50, 20, 60, 10, 30, 25)", avl);
-	}
+    // Caso 5: rotacion con subarboles
+    pruebaAVL("TEST 5: LR con subarboles", {50, 20, 60, 10, 30, 25});
 
-	{
-		AVL<int> avl;
-		for (int i = 10; i <= 100; i += 10) {
-			avl.ins(i);
-		}
-		mostrar("TEST 6: creciente (10 a 100)", avl);
-	}
+    // Caso 6: inserciones en orden creciente
+    CBinTree creciente;
 
-	return 0;
+    for (int i = 10; i <= 100; i += 10) {
+        creciente.ins(i);
+    }
+
+    cout << "=== TEST 6: creciente (10 a 100) ===" << endl;
+    creciente.mostrarRaiz();
+
+    return 0;
 }

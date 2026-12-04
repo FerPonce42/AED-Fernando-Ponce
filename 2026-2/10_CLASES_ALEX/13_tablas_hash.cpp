@@ -169,12 +169,10 @@ V3: un vector de listas enlazadas, vector<list<int>>. Eso sí cambia la estructu
 
 /*-------------------------------------------------------------------------------------------------------------------------------------------------*/
 
-/*
 
-
-//HASH VERSION DEFINITIVA PARA TODO!
 
 #include <iostream>
+#include <string>
 #include <vector>
 #include <list>
 using namespace std;
@@ -195,7 +193,6 @@ struct FHashChar {
 
 	}
 
-	
 };
 
 struct FHashCharMejorado {
@@ -214,7 +211,6 @@ struct FHashCharMejorado {
 
 	}
 
-
 };
 
 struct FHashInt {
@@ -224,10 +220,7 @@ struct FHashInt {
 
 	}
 
-
 };
-
-
 
 template<typename T, typename S, typename F, int Z>
 class CHashTable {
@@ -256,7 +249,6 @@ public:
 
 		estructura[pos_hash].push_back(x);
 
-
 	}
 
 	void buscar(T x) {
@@ -279,17 +271,17 @@ public:
 	}
 
 	void mostrar() {
-		//EXTRA:
+
 		int TOTAL_COLISIONES = 0;
 		int MAX_COLISIONES = 0;
-		//FIN EXTRA:
+		int CASILLAS_VACIAS = 0;
 
 		for (int i = 0; i < Z; i++) {
 
 			cout << "[" << i << "]= ";
 			for (auto j = estructura[i].begin(); j != estructura[i].end(); j++) {
 
-				  cout<<* j << "-> ";
+				cout << *j << "-> ";
 
 			}
 
@@ -297,746 +289,156 @@ public:
 
 			if (estructura[i].empty()) {
 				cout << "colisiones : " << 0 << endl;
+				CASILLAS_VACIAS++;
 			}
 			else {
-				cout << "colisiones : " << estructura[i].size() - 1 << endl;
-				//extra
-				TOTAL_COLISIONES += estructura[i].size() - 1;
+				int colisiones = estructura[i].size() - 1;
+				cout << "colisiones : " << colisiones << endl;
+				TOTAL_COLISIONES += colisiones;
 
-				if (MAX_COLISIONES < estructura[i].size() - 1) {
-					MAX_COLISIONES = estructura[i].size() - 1;
+				if (MAX_COLISIONES < colisiones) {
+					MAX_COLISIONES = colisiones;
 				}
-
 
 			}
 
 		}
 
-		//extraa
-		cout << "=======================================" <<endl;
+		cout << "=======================================" << endl;
 		cout << "TAMANO ACTUAL = " << Z << endl;
 		cout << "TOTAL COLISIONES = " << TOTAL_COLISIONES << endl;
 		cout << "MAXIMA COLISION POR FILA = " << MAX_COLISIONES << endl;
+		cout << "CASILLAS VACIAS = " << CASILLAS_VACIAS << endl;
 	}
 
+	void resumen(string nombre) {
+
+		int TOTAL_COLISIONES = 0;
+		int MAX_COLISIONES = 0;
+		int CASILLAS_VACIAS = 0;
+
+		for (int i = 0; i < Z; i++) {
+
+			if (estructura[i].empty()) {
+				CASILLAS_VACIAS++;
+			}
+			else {
+				int colisiones = estructura[i].size() - 1;
+				TOTAL_COLISIONES += colisiones;
+
+				if (MAX_COLISIONES < colisiones) {
+					MAX_COLISIONES = colisiones;
+				}
+
+			}
+
+		}
+
+		cout << "Z=" << Z << " | " << nombre << " | colisiones=" << TOTAL_COLISIONES << " | max=" << MAX_COLISIONES << " | vacias=" << CASILLAS_VACIAS << endl;
+	}
 
 };
 
-int main() {
+template<typename F, int Z>
+void probar(string nombre, string estudiantes[], int n) {
 
-	CHashTable<string, list<string>, FHashCharMejorado, 101> h;
+	CHashTable<string, list<string>, F, Z> h;
 
-	string estudiantes[] = {
-		"Andrade Rios Jaime Gabriel",
-		"Apaza Calizaya Sergio Derzu",
-		"Baca Flores Gabriel Alejandro",
-		"Barreros Rodriguez Olga Angelica",
-		"Benique Huaman Ruth Mery",
-		"Bravo Rivera Rodrigo Diogo Emanuel",
-		"Bustamante Mamani Gustavo Raul",
-		"Cama Choque Edison Nicolas",
-		"Camaña Champi Fernando Jose",
-		"Carrera Alfaro Samir Fabrizio",
-		"Conchacalla Quispe Miguel Angel",
-		"Concha Castro Ana Cecilia",
-		"Cruz Ponce Fernanda Raquel",
-		"Failoc Castro Ariana Camila",
-		"Farfan Begazo Luciana Milagros",
-		"Gonzales Begazo Ivan Alexandrovich",
-		"Huaman Amanqui Victor Santiago",
-		"Lajo Atayupanqui Anibal",
-		"Loayza Paucar Leonardo Andre",
-		"Luna Carpio Maricielo Karen",
-		"Mansilla Lujan Camila Andrea Yanela",
-		"Mazza Cordova Kael Alexander",
-		"Medina Chino Esteban Andres",
-		"Mendoza Maque Eduardo Sebastian",
-		"Mollapaza Apaza Jean Paul",
-		"Murillo Rivera Nayemy",
-		"Paredes Hallasi Karoline Mishell",
-		"Patiño Delgado Alvaro Alejandro",
-		"Payehuanca Diaz Mauricio Jerson",
-		"Perez Flores Alyson Gisely",
-		"Perez Vega Mary Angela",
-		"Pino Charun Julio Eduardo",
-		"Ponce Molina Angel Fernando",
-		"Prado Manrique Piero Estefano",
-		"Pumacayo Gonzales Paola Del Pilar",
-		"Quispe Montes Alejandro Adriel",
-		"Revilla Calderon Andre Jafeth",
-		"Rocha Alvis Nicol Fernanda",
-		"Rodriguez Vilcapaza Edgard Edward",
-		"Rosas Lipa Gianella Ariana",
-		"Rospigliosi Escalante Cristhian Daniel",
-		"Salazar Guillen Alejandro Alfredo",
-		"Sana Flores Christian Gabriel",
-		"Saravia Apaza Ilenne Damaris",
-		"Sierra Huaracha Rodrigo Adolfo",
-		"Stelman Melo Fabricio Hector",
-		"Vargas Llerena Bryan Aron",
-		"Villachica Cuentas Giancarlo",
-		"Villacis Espinoza Erick Darvis",
-		"Villagomez Iquira Angel Gabriel",
-		"Virrueta Marquez Mauricio Sebastian"
-	};
-
-
-	for (int i = 0; i < 51; i++) {
+	for (int i = 0; i < n; i++) {
 
 		h.insertar(estudiantes[i]);
 
 	}
 
-
-
-	h.mostrar();
-}
-
-
-
-
-
-
-
-
-*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-// VERSION 4 VECTOR -> LE PERO CON STRINGS
-
-#include <iostream>
-#include <vector>
-#include <list>
-using namespace std;
-
-
-class HashV3 {
-
-private:
-
-	int tam;
-	vector<list<string>> v;
-
-public:
-
-	HashV3(int t) {
-
-		tam = t;
-
-		v.assign(tam, list<string>());
-	}
-
-
-	int hash(string x);
-
-	void buscar(string x);
-
-	void insertar(string x);
-
-	void mostrar();
-
-
-};
-
-
-
-int HashV3::hash(string x) {
-
-	int cant_car = 0;
-	for (int i = 0; i < x.length(); i++) {
-		cant_car = cant_car + x[i];
-	}
-
-	int pos = cant_car % tam;
-
-	return pos;
-
-}
-
-
-void HashV3::insertar(string x) {
-
-	int i = hash(x);
-
-	v[i].push_back(x);
-
-
-}
-
-void HashV3::buscar(string x) {
-
-	int i = hash(x);
-
-	for (auto j = v[i].begin(); j != v[i].end(); j++) {
-
-		if (x == *j) {
-			cout << x << "   ->   SI"<<endl;
-			return;
-		}
-	}
-	cout << x << "   ->   NO" << endl;
-
-}
-
-void HashV3::mostrar() {
-	int i = 0;
-
-	while (i < tam) {
-
-		cout << "[" << i << "]  =  ";
-
-		for (auto j = v[i].begin(); j != v[i].end(); j++) {
-			cout << *j << " -> ";
-		}
-
-		cout << "null";
-		cout << "  |    cant. colisiones = ";
-
-		if (v[i].size() == 0) {
-			cout << "Ninguna" << endl;
-		}
-		else {
-			cout<<v[i].size() - 1 << endl;;
-		}
-
-
-
-		i++;
-	}
-
-
-
-}
-
-
-int main() {
-
-	HashV3 h(11);
-
-	cout << "--- TABLA VACIA ---" << endl;
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO ana, sol, hola ---" << endl;
-	h.insertar("ana");
-	h.insertar("sol");
-	h.insertar("hola");
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO naa, halo, casa, mesa ---" << endl;
-	h.insertar("naa");
-	h.insertar("halo");
-	h.insertar("casa");
-	h.insertar("mesa");
-	h.mostrar();
-
-	cout << endl << "--- BUSQUEDAS ---" << endl;
-	h.buscar("ana");
-	h.buscar("naa");
-	h.buscar("hola");
-	h.buscar("halo");
-	h.buscar("casa");
-	h.buscar("perro");
-	h.buscar("aan");
-}
-
-*/
-
-
-
-
-/*
-
-// VERSION 3 VECTOR -> LE
-
-#include <iostream>
-#include <vector>
-#include <list>
-using namespace std;
-
-
-class HashV3 {
-
-private:
-
-	int tam;
-	vector<list<int>> v;
-
-public:
-
-	HashV3(int t) {
-
-		tam = t;
-
-		v.assign(tam, list<int>());
-	}
-
-
-	int hash(int x);
-
-	void buscar(int x);
-
-	void insertar(int x);
-
-	void mostrar();
-
-
-};
-
-
-
-int HashV3::hash(int x) {
-
-	int pos = x % tam;
-
-	return pos;
-
-}
-
-
-void HashV3::insertar(int x) {
-
-	int i = hash(x);
-
-	v[i].push_back(x);
-
-
-}
-
-void HashV3::buscar(int x) {
-
-	int i = hash(x);
-
-	for (auto j = v[i].begin(); j != v[i].end(); j++) {
-
-		if (x == *j) {
-			cout << x << "   ->   SI"<<endl;
-			return;
-		}
-	}
-	cout << x << "   ->   NO" << endl;
-
-}
-
-void HashV3::mostrar() {
-	int i = 0;
-
-	while (i < tam) {
-
-		cout << "[" << i << "]  =  ";
-
-		for (auto j = v[i].begin(); j != v[i].end(); j++) {
-			cout << *j << " -> ";
-		}
-
-		cout << "null";
-		cout << "  |    cant. colisiones = ";
-
-		if (v[i].size() == 0) {
-			cout << "Ninguna" << endl;
-		}
-		else {
-			cout<<v[i].size() - 1 << endl;;
-		}
-
-
-
-		i++;
-	}
-
-
+	h.resumen(nombre);
 
 }
 
 int main() {
 
-	HashV3 h(11);
+	string estudiantes[] = {
+		"Baca Flores Gabriel Alejandro",
+		"Barreros Rodriguez Olga Angelica",
+		"Benique Huaman Ruth Mery",
+		"Bernedo Coya Jose Daniel",
+		"Bolivar Domador Leonel Alessandro",
+		"Bravo Rivera Rodrigo Diogo Emanuel",
+		"Cama Choque Edison Nicolas",
+		"Camaña Champi Fernando Jose",
+		"Carrera Alfaro Samir Fabrizio",
+		"Coaguila Sanchez Piero Alejandro",
+		"Cruz Ponce Fernanda Raquel",
+		"Cutire Quispe Jhon Abel",
+		"Diaz Paredes Macarena",
+		"Durand Huayllasi Yohan Alexis",
+		"Farfan Begazo Luciana Milagros",
+		"Flores Gutierrez Pedro Fabian Zahir",
+		"Flores Rodriguez Fernando Rafael",
+		"Gamero Bocangel Rodrigo Renato",
+		"Gomez Vilca Julio Garou",
+		"Gonzales Begazo Ivan Alexandrovich",
+		"Huaman Amanqui Victor Santiago",
+		"Huanca Peralta Edwin Ricardo",
+		"Huayapa Ccapatinta Samantha Nicol",
+		"Larico Zea Kevin Josue",
+		"Lescano Taype Alberto Fabricio",
+		"Loayza Paucar Leonardo Andre",
+		"Luna Carpio Maricielo Karen",
+		"Mansilla Lujan Camila Andrea Yanela",
+		"Manzanedo Punto Rocio Nicole",
+		"Mazza Cordova Kael Alexander",
+		"Mendoza Maque Eduardo Sebastian",
+		"Mollapaza Apaza Jean Paul",
+		"Nuñez Medina Joaquin Alessandro",
+		"Nuñonca Meza Ivo Manuel",
+		"Paredes Hallasi Karoline Mishell",
+		"Paricahua Akutak Mharco Jacob Ii",
+		"Patiño Delgado Alvaro Alejandro",
+		"Payehuanca Diaz Mauricio Jerson",
+		"Pereyra Echave Jhoao Paulo",
+		"Perez Flores Alyson Gisely",
+		"Perez Vega Mary Angela",
+		"Ponce Molina Ángel Fernando",
+		"Pumacayo Gonzales Paola Del Pilar",
+		"Revilla Calderon Andre Jafeth",
+		"Rocha Alvis Nicol Fernanda",
+		"Rodriguez Gaytan Hector Ricardo",
+		"Romero Salas Jose Alejandro Sabino",
+		"Roque Quispe Jhoana Leslie",
+		"Salazar Guillen Alejandro Alfredo",
+		"Sana Flores Christian Gabriel",
+		"Saravia Apaza Ilenne Damaris",
+		"Suico Cornejo Iair Alejandro",
+		"Villagomez Iquira Angel Gabriel"
+	};
 
-	cout << "--- TABLA VACIA ---" << endl;
+	int n = sizeof(estudiantes) / sizeof(estudiantes[0]);
+
+	probar<FHashChar, 67>("FHashChar", estudiantes, n);
+	probar<FHashChar, 71>("FHashChar", estudiantes, n);
+	probar<FHashChar, 79>("FHashChar", estudiantes, n);
+	probar<FHashChar, 97>("FHashChar", estudiantes, n);
+	probar<FHashChar, 101>("FHashChar", estudiantes, n);
+
+	cout << endl;
+
+	probar<FHashCharMejorado, 67>("FHashCharMejorado", estudiantes, n);
+	probar<FHashCharMejorado, 71>("FHashCharMejorado", estudiantes, n);
+	probar<FHashCharMejorado, 79>("FHashCharMejorado", estudiantes, n);
+	probar<FHashCharMejorado, 97>("FHashCharMejorado", estudiantes, n);
+	probar<FHashCharMejorado, 101>("FHashCharMejorado", estudiantes, n);
+
+	cout << endl;
+
+	CHashTable<string, list<string>, FHashCharMejorado, 101> h;
+
+	for (int i = 0; i < n; i++) {
+
+		h.insertar(estudiantes[i]);
+
+	}
+
 	h.mostrar();
 
-	cout << endl << "--- INSERTANDO 2, 9, 16 ---" << endl;
-	h.insertar(2);
-	h.insertar(9);
-	h.insertar(16);
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 5, 12, 3, 10, 23, 30 ---" << endl;
-	h.insertar(5);
-	h.insertar(12);
-	h.insertar(3);
-	h.insertar(10);
-	h.insertar(23);
-	h.insertar(30);
-	h.mostrar();
-
-	cout << endl << "--- BUSQUEDAS ---" << endl;
-	h.buscar(2);
-	h.buscar(9);
-	h.buscar(16);
-	h.buscar(23);
-	h.buscar(30);
-	h.buscar(12);
-	h.buscar(4);
-	h.buscar(37);
+	return 0;
 }
-
-
-*/
-
-
-
-
-
-/*
-
-// VERSION 2 : vector con 2 fucniones hash
-
-#include <iostream>
-#include <vector>
-using namespace std;
-
-
-class HashV2 {
-private:
-
-	int tam;
-	vector<pair<int, int>> v;
-
-public:
-
-
-	HashV2(int t) {
-
-		tam = t;
-
-		v.assign(tam, make_pair(-1, 0));
-	}
-
-
-	int hash1(int x);
-	int hash2(int x);
-
-
-	void buscar(int x);
-
-	void insertar(int x);
-
-	void mostrar();
-
-
-
-};
-
-
-
-int HashV2::hash1(int x) {
-
-	int pos1 = x % tam;
-
-	return pos1;
-
-}
-int HashV2::hash2(int x) {
-
-	int pos2 = (x * x) % tam;
-
-	return pos2;
-
-}
-
-
-void HashV2::insertar(int x) {
-
-	int i = hash1(x);
-
-	if (v[i].first == -1) {
-		v[i].first = x;
-	}
-	else {
-
-		v[i].second += 1;
-
-		i = hash2(x);
-
-		if ((v[i].first == -1)) {
-			v[i].first = x;
-		}
-		else {
-			v[i].second += 1;
-
-			cout << "NO SE PUDO INSERTAR " << x << endl;
-			return;
-		}
-	}
-
-}
-
-
-void HashV2::buscar(int x) {
-
-	int i = hash1(x);
-
-	if (v[i].first == -1) {
-		cout << x << "   ->    NO" << endl;
-		return;
-	}
-	
-	
-	if (v[i].first == x) {
-		cout << x << "   ->    SI" << endl;
-	}
-	else {
-
-		i = hash2(x);
-		if (v[i].first == x) {
-			cout << x << "   ->    SI" << endl;
-		}
-		else {
-			cout << x << "   ->    NO" << endl;
-		}
-	}
-
-
-}
-
-
-void HashV2::mostrar() {
-
-	cout << "====== TABLA HASH - V2 ======" << endl;
-	cout << "-------------------------" << endl;
-	cout << "POS" << "  -  " << "DATO" << "    -    " << "COLISIONES" << endl;
-	cout << "-------------------------" << endl;
-
-	for (int p = 0; p < v.size(); p++) {
-
-		cout << "[" << p << "]" << "  |  " << v[p].first << "      |      " << v[p].second << endl;
-
-	}
-}
-
-
-int main() {
-
-	HashV2 h(7);
-
-	cout << "--- TABLA VACIA ---" << endl;
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 2, 9, 16 ---" << endl;
-	h.insertar(2);
-	h.insertar(9);
-	h.insertar(16);
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 5, 12, 3, 10 ---" << endl;
-	h.insertar(5);
-	h.insertar(12);
-	h.insertar(3);
-	h.insertar(10);
-	h.mostrar();
-
-	cout << endl << "--- BUSQUEDAS ---" << endl;
-	h.buscar(2);
-	h.buscar(9);
-	h.buscar(16);
-	h.buscar(5);
-	h.buscar(12);
-	h.buscar(3);
-	h.buscar(10);
-	h.buscar(4);
-}
-
-*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-// V1 Vector normal
-#include <iostream>
-#include <vector>
-
-using namespace std;
-
-
-class HashV1 {
-
-private:
-	// numero, colision
-	vector<pair<int,int>> v;
-	int tam;
-	int elem;
-
-public:
-
-	HashV1(int t) {
-
-		tam = t;
-		elem = 0;
-		v.assign(t, make_pair(-1,0));
-
-	}
-
-	void buscar(int x);
-
-	void insertar(int x);
-
-	int hash(int x);
-
-
-	void mostrar();
-
-};
-
-
-int HashV1::hash(int x) {
-
-	int pos = x % tam;
-
-	return pos;
-}
-
-void HashV1::buscar(int x) {
-
-	int i = hash(x); 
-	int cont = 0;
-
-
-	if (v[i].first == -1) {
-		cout << x << " -> " << "NO" << endl;
-		return;
-	}
-	else {
-
-		while (cont < tam && v[i].first != -1) {
-
-			if (v[i].first == x) {
-				cout << x << " -> " << "SI" << endl;
-				return;
-			}
-
-			i = (i + 1) % tam;
-			cont++;
-
-		}
-
-	}
-
-	cout << x << " -> " << "NO" << endl;
-}
-
-void HashV1::insertar(int x) {
-
-	if (elem == tam) {
-		cout << "CASILLAS LLENAS" << endl;
-		return;
-	}
-
-	int i = hash(x);
-	int cont = 0;
-
-	while (cont < tam && v[i].first != -1) {
-
-		v[i].second += 1; // entrar a lbucle + 1 colision a ese lleno.
-		
-		i = (i + 1) % tam;
-		cont++;
-	}
-
-	if (v[i].first == -1) {
-		v[i].first = x;
-		elem++;
-		
-	}
-
-}
-
-
-
-void HashV1::mostrar() {
-
-	cout << "====== TABLA HASH - V1 ======" << endl;
-	cout << "-------------------------" << endl;
-	cout << "POS"<<"  -  " << "DATO" << "    -    " << "COLISIONES" << endl;
-	cout<< "-------------------------" << endl;
-
-	for (int p = 0; p < v.size(); p++) {
-
-		cout << "["<<p<<"]"<<"  |  " << v[p].first << "      |      " << v[p].second << endl;
-
-	}
-
-
-}
-
-int main() {
-
-	HashV1 h(7);
-
-	cout << "--- TABLA VACIA ---" << endl;
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 2, 9, 16, 5, 12, 23 ---" << endl;
-	h.insertar(2);
-	h.insertar(9);
-	h.insertar(16);
-	h.insertar(5);
-	h.insertar(12);
-	h.insertar(23);
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 6 ---" << endl;
-	h.insertar(6);
-
-	cout << endl << "--- ANTES de intentar el 13 ---" << endl;
-	h.mostrar();
-
-	cout << endl << "--- intento insertar 13 ---" << endl;
-	h.insertar(13);
-
-	cout << endl << "--- DESPUES de intentar el 13 ---" << endl;
-	h.mostrar();
-
-	cout << endl << "--- INSERTANDO 30 (ya no hay espacio) ---" << endl;
-	h.insertar(30);
-
-	cout << endl << "--- BUSQUEDAS ---" << endl;
-	h.buscar(9);
-	h.buscar(23);
-	h.buscar(13);
-	h.buscar(6);
-	h.buscar(4);
-	h.buscar(30);
-}
-
-*/

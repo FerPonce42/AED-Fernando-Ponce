@@ -590,826 +590,17 @@ y cuando vayas a buscar hace un accesos tipo tabla hash y pam
 
 /*--------------------------------------------------------------------------------------------------------------------------------------*/
 
-/*
-// PARA PROBAR SI EL FUERZA BRUTA + AUXILIAR FUNCIONA y todo lo demas
-// GRAPH_FINDS_MAIN.CPP
-#include "graph_finds.h"
-#include <string>
-
-
-string texto(graph_finds<char, int>& g, const vector<int>& camino) {
-
-	string s = "";
-
-	for (int i = 0; i < camino.size(); i++) {
-
-		if (i > 0) {
-			s += " ";
-		}
-
-		s += g.getNode(camino[i]).data;
-	}
-
-	if (s == "") {
-		s = "(vacio)";
-	}
-
-	return s;
-}
-
-
-bool probar(graph_finds<char, int>& g, int desde, int hasta, string esperado) {
-
-	vector<int> p_recursivo = g.findPath(desde, hasta);
-	vector<int> p_iterativo = g.findPathIterativo(desde, hasta);
-	vector<int> p_tabla = g.findPathFromPreCalc(desde, hasta);
-
-	string t_recursivo = texto(g, p_recursivo);
-	string t_iterativo = texto(g, p_iterativo);
-	string t_tabla = texto(g, p_tabla);
-
-	bool ok = (t_recursivo == esperado && t_iterativo == esperado && t_tabla == esperado);
-
-	cout << g.getNode(desde).data << " -> " << g.getNode(hasta).data << endl;
-	cout << "  esperado:   " << esperado << endl;
-	cout << "  recursivo:  " << t_recursivo << endl;
-	cout << "  iterativo:  " << t_iterativo << endl;
-	cout << "  tabla:      " << t_tabla << endl;
-
-	if (ok) {
-		cout << "  OK" << endl;
-	}
-	else {
-		cout << "  FALLA" << endl;
-	}
-
-	cout << endl;
-
-	return ok;
-}
-
-
-int main() {
-
-	graph_finds<char, int> g(true);
-
-
-	int nA = g.addNode('A');
-	int nB = g.addNode('B');
-	int nC = g.addNode('C');
-	int nD = g.addNode('D');
-	int nE = g.addNode('E');
-	int nX = g.addNode('X');
-
-
-	g.addEdge(nA, nB, 3);
-	g.addEdge(nA, nC, 7);
-	g.addEdge(nB, nC, 1);
-	g.addEdge(nB, nD, 4);
-	g.addEdge(nD, nX, 2);
-	g.addEdge(nC, nE, 2);
-	g.addEdge(nE, nD, 5);
-	g.addEdge(nE, nX, 3);
-
-
-	cout << "GRAFO:" << endl;
-	g.print();
-	cout << endl;
-
-	g.precalcAllPaths();
-
-	int correctos = 0;
-	int total = 0;
-
-	// esperado = camino de menor peso. En un empate, el primero que llega segun el orden de las listas
-
-	// empate de peso 9 con A B D X
-	total++;
-	if (probar(g, nA, nX, "A B C E X")) {
-		correctos++;
-	}
-
-	// la arista directa A -> C pesa 7, por B pesa 4
-	total++;
-	if (probar(g, nA, nC, "A B C")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nA, nD, "A B D")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nA, nE, "A B C E")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nA, nA, "A")) {
-		correctos++;
-	}
-
-	// empate de peso 6 con B D X
-	total++;
-	if (probar(g, nB, nX, "B C E X")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nC, nX, "C E X")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nE, nD, "E D")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nE, nX, "E X")) {
-		correctos++;
-	}
-
-	// grafo dirigido: no hay camino de vuelta
-	total++;
-	if (probar(g, nX, nA, "(vacio)")) {
-		correctos++;
-	}
-
-	total++;
-	if (probar(g, nD, nA, "(vacio)")) {
-		correctos++;
-	}
-
-	cout << "Casos esperados correctos: " << correctos << " de " << total << endl;
-
-
-	int distintos = 0;
-
-	for (int i = 0; i < g.vertexCount(); i++) {
-
-		for (int j = 0; j < g.vertexCount(); j++) {
-
-			vector<int> a = g.findPath(i, j);
-			vector<int> b = g.findPathIterativo(i, j);
-			vector<int> c = g.findPathFromPreCalc(i, j);
-
-			if (a != b || a != c) {
-				distintos++;
-			}
-		}
-	}
-
-	cout << "Pares donde las 3 versiones difieren: " << distintos << " de " << g.vertexCount() * g.vertexCount() << endl;
-
-}
-*/
-
-/*
-// EL FINDDDDDDDDDDDDDDDDDDDDDDDD BUSQUEDAS
-#pragma once
-#include "graph.h"
-
-
-template <typename N, typename E>
-class graph_finds : public Graph<N, E> {
-
-
-protected:
-
-	// matriz manual:
-	vector<vector<vector<int>>> tabla;
-
-
-public:
-
-	graph_finds(bool dir = false) : Graph<N, E>(dir) {
-
-	}
-
-	// iterativo: todo dentro de la funcion, sin auxiliar y sin recursion
-	vector<int> findPathIterativo(int from, int to) {
-
-		this->validateVertex(from);
-		this->validateVertex(to);
-
-		vector<int> camino_actual;
-		vector<E> pesos;
-		vector<typename list<Edge<E>>::iterator> iteradores;
-
-		E peso_inicial = 0;
-		camino_actual.push_back(from);
-		pesos.push_back(peso_inicial);
-		iteradores.push_back(this->nodes[from].edges.begin());
-
-		vector<int> mejor_camino;
-		E mejor_peso = 0;
-
-		while (!camino_actual.empty()) {
-
-			int nodo_actual = camino_actual.back();
-
-			if (nodo_actual == to) {
-				if (mejor_camino.empty() || pesos.back() < mejor_peso) {
-					mejor_camino = camino_actual;
-					mejor_peso = pesos.back();
-				}
-
-				camino_actual.pop_back();
-				pesos.pop_back();
-				iteradores.pop_back();
-				continue;
-			}
-
-			if (iteradores.back() == this->nodes[nodo_actual].edges.end()) {
-
-				camino_actual.pop_back();
-				pesos.pop_back();
-				iteradores.pop_back();
-				continue;
-			}
-
-			auto i = iteradores.back();
-			iteradores.back()++;
-
-			bool encontrado = false;
-
-			for (int k = 0; k < camino_actual.size(); k++) {
-
-				if ((*i).to == camino_actual[k]) {
-					encontrado = true;
-				}
-			}
-
-			if (encontrado) {
-				continue;
-			}
-
-			camino_actual.push_back((*i).to);
-			pesos.push_back(pesos.back() + (*i).data);
-			iteradores.push_back(this->nodes[(*i).to].edges.begin());
-
-		}
-
-		return mejor_camino;
-	}
-
-
-
-	// llama al recursivo
-	vector<int> findPath(int from, int to) {
-
-		this->validateVertex(from);
-		this->validateVertex(to);
-
-		vector<int> camino_actual;
-		camino_actual.push_back(from);
-		E peso_acumulado = 0;
-		vector<int> mejor_camino;
-		E mejor_peso = 0;
-
-
-		CaminoRecursivo(from, to, camino_actual, peso_acumulado, mejor_camino, mejor_peso);
-
-		return mejor_camino;
-
-	}
-	//aux
-	void CaminoRecursivo(int nodo_actual, int to, vector<int>& camino_actual, E peso_acum, vector<int>& mejor_camino, E& mejor_peso) {
-
-		if (nodo_actual == to) {
-			if (mejor_camino.empty() || peso_acum < mejor_peso) {
-				mejor_camino = camino_actual;
-				mejor_peso = peso_acum;
-			}
-
-			return;
-		}
-
-		for (auto i = this->nodes[nodo_actual].edges.begin(); i != this->nodes[nodo_actual].edges.end(); i++) {
-
-			bool encontrado = false;
-
-			for (int k = 0; k < camino_actual.size(); k++) {
-
-				if ((*i).to == camino_actual[k]) {
-					encontrado = true;
-				}
-			}
-
-			if (encontrado) {
-				continue;
-			}
-
-			camino_actual.push_back((*i).to);
-
-			CaminoRecursivo((*i).to, to, camino_actual, (peso_acum + (*i).data), mejor_camino, mejor_peso);
-
-			camino_actual.pop_back();
-
-		}
-
-	}
-
-
-
-
-
-
-	// con tabla manual
-	void precalcAllPaths() {
-
-		tabla.assign(this->numVertices, vector<vector<int>>(this->numVertices));
-
-		for (int i = 0; i < this->numVertices; i++) {
-
-			for (int j = 0; j < this->numVertices; j++) {
-
-				tabla[i][j] = findPath(i, j);
-			}
-		}
-	}
-
-
-	// el llamado a la tabla normal
-	vector<int> findPathFromPreCalc(int from, int to) {
-
-		this->validateVertex(from);
-		this->validateVertex(to);
-
-		vector<int> path = tabla[from][to];
-
-		return path;
-	}
-
-
-
-
-
-
-// dijkstra: por cada nodo guarda el mejor costo conocido y de cual nodo vino
-// FUNCIONA PARA CHAR INT Y PARA COORDS, SIN CAMBIAR NADA!
-	vector<int> findPathDijkstra(int from, int to) {
-
-		this->validateVertex(from);
-		this->validateVertex(to);
-
-		int n = this->numVertices;
-
-		vector<E> costo(n, 0);
-		vector<bool> alcanzado(n, false);
-		vector<bool> cerrado(n, false);
-		vector<int> anterior(n, -1);
-
-		alcanzado[from] = true;
-
-		while (true) {
-
-			// el nodo pendiente de menor costo
-			int actual = -1;
-
-			for (int i = 0; i < n; i++) {
-
-				if (alcanzado[i] && !cerrado[i] && (actual == -1 || costo[i] < costo[actual])) {
-					actual = i;
-				}
-			}
-
-			if (actual == -1) {
-				break;
-			}
-
-			cerrado[actual] = true;
-
-			if (actual == to) {
-				break;
-			}
-
-			for (auto i = this->nodes[actual].edges.begin(); i != this->nodes[actual].edges.end(); i++) {
-
-				int vecino = (*i).to;
-				E nuevo = costo[actual] + (*i).data;
-
-				if (!cerrado[vecino] && (!alcanzado[vecino] || nuevo < costo[vecino])) {
-					costo[vecino] = nuevo;
-					alcanzado[vecino] = true;
-					anterior[vecino] = actual;
-				}
-			}
-		}
-
-		vector<int> camino;
-
-		if (!alcanzado[to]) {
-			return camino;
-		}
-
-		int p = to;
-
-		while (p != -1) {
-			camino.insert(camino.begin(), p);
-			p = anterior[p];
-		}
-
-		return camino;
-	}
-
-
-
-};
-
-
-*/
-
-
-/*
-//BUSQUEDA PERO CON EL CITYGRAPH:
-// CITY GRAP BUSQUEDA POR COORDENADAS
-#pragma once
-#include "graph_finds.h"
-
-
-struct Coord {
-
-	float x;
-	float y;
-
-};
-
-
-ostream& operator<<(ostream& os, const Coord& c) {
-
-	os << "[" << c.x << "," << c.y << "]";
-
-	return os;
-}
-
-
-class CityGraph : public graph_finds<Coord, int> {
-
-
-public:
-
-	CityGraph(bool dir = false) : graph_finds<Coord, int>(dir) {
-
-	}
-
-	// distancia euclidiana al cuadrado entre dos nodos (sin raiz, el orden de cercania es el mismo)
-	float distancia_cuadrada(int a, int b) {
-
-		float dx = nodes[a].data.x - nodes[b].data.x;
-		float dy = nodes[a].data.y - nodes[b].data.y;
-
-		return dx * dx + dy * dy;
-	}
-
-
-
-	// llama al recursivo guiado
-	vector<int> findPathCoord(int from, int to) {
-
-		validateVertex(from);
-		validateVertex(to);
-
-		vector<int> camino_actual;
-		camino_actual.push_back(from);
-		vector<int> mejor_camino;
-		int mejor_peso = 0;
-
-
-		CaminoGuiado(from, to, camino_actual, 0, mejor_camino, mejor_peso);
-
-		return mejor_camino;
-	}
-	//aux
-	void CaminoGuiado(int nodo_actual, int to, vector<int>& camino_actual, int peso_acum, vector<int>& mejor_camino, int& mejor_peso) {
-
-		// si ya hay un camino igual o mejor, este no sirve
-		if (!mejor_camino.empty() && peso_acum >= mejor_peso) {
-			return;
-		}
-
-		if (nodo_actual == to) {
-			mejor_camino = camino_actual;
-			mejor_peso = peso_acum;
-			return;
-		}
-
-		vector<Edge<int>> salidas;
-
-		for (auto i = nodes[nodo_actual].edges.begin(); i != nodes[nodo_actual].edges.end(); i++) {
-			salidas.push_back(*i);
-		}
-
-		vector<bool> usada(salidas.size(), false);
-
-		for (int k = 0; k < salidas.size(); k++) {
-
-			// la salida sin usar que deja al nodo mas cerca del destino
-			int elegida = -1;
-
-			for (int m = 0; m < salidas.size(); m++) {
-
-				if (usada[m]) {
-					continue;
-				}
-
-				if (elegida == -1 || distancia_cuadrada(salidas[m].to, to) < distancia_cuadrada(salidas[elegida].to, to)) {
-					elegida = m;
-				}
-			}
-
-			usada[elegida] = true;
-
-			bool encontrado = false;
-
-			for (int j = 0; j < camino_actual.size(); j++) {
-
-				if (salidas[elegida].to == camino_actual[j]) {
-					encontrado = true;
-				}
-			}
-
-			if (encontrado) {
-				continue;
-			}
-
-			camino_actual.push_back(salidas[elegida].to);
-
-			CaminoGuiado(salidas[elegida].to, to, camino_actual, peso_acum + salidas[elegida].data, mejor_camino, mejor_peso);
-
-			camino_actual.pop_back();
-		}
-	}
-
-
-
-// el A* necesitamos #include <cmath>
-
-	float distancia(int a, int b) {
-
-		return sqrt(distancia_cuadrada(a, b));
-	}
-
-	vector<int> findPathAStar(int from, int to) {
-
-		validateVertex(from);
-		validateVertex(to);
-
-		int n = numVertices;
-
-		vector<int> costo(n, 0);
-		vector<bool> alcanzado(n, false);
-		vector<bool> cerrado(n, false);
-		vector<int> anterior(n, -1);
-
-		alcanzado[from] = true;
-
-		while (true) {
-
-			// el nodo pendiente de menor costo + distancia al destino
-			int actual = -1;
-
-			for (int i = 0; i < n; i++) {
-
-				if (alcanzado[i] && !cerrado[i] && (actual == -1 || costo[i] + distancia(i, to) < costo[actual] + distancia(actual, to))) {
-					actual = i;
-				}
-			}
-
-			if (actual == -1) {
-				break;
-			}
-
-			cerrado[actual] = true;
-
-			if (actual == to) {
-				break;
-			}
-
-			for (auto i = nodes[actual].edges.begin(); i != nodes[actual].edges.end(); i++) {
-
-				int vecino = (*i).to;
-				int nuevo = costo[actual] + (*i).data;
-
-				if (!cerrado[vecino] && (!alcanzado[vecino] || nuevo < costo[vecino])) {
-					costo[vecino] = nuevo;
-					alcanzado[vecino] = true;
-					anterior[vecino] = actual;
-				}
-			}
-		}
-
-		vector<int> camino;
-
-		if (!alcanzado[to]) {
-			return camino;
-		}
-
-		int p = to;
-
-		while (p != -1) {
-			camino.insert(camino.begin(), p);
-			p = anterior[p];
-		}
-
-		return camino;
-	}
-
-
-
-
-
-
-
-
-};
-
-
-*/
-
-
-/*
-// DEL FINAL PASADO:
-vector<vector<int>> Graph::find3Paths(int from, int to)
-{
-	validateVertex(from);  validateVertex(to);
-	vector<vector<int>> paths;
-
-	vector<int> camino_actual;
-	vector<list<Edge>::iterator> iteradores;
-
-	camino_actual.push_back(from);
-	iteradores.push_back(nodes[from].edges.begin());
-
-	while (!camino_actual.empty() && paths.size() < 3) {
-
-		int nodo_actual = camino_actual.back();
-
-		if (nodo_actual == to) {
-
-			paths.push_back(camino_actual);
-
-			camino_actual.pop_back();
-			iteradores.pop_back();
-			continue;
-		}
-
-		if (iteradores.back() == nodes[nodo_actual].edges.end()) {
-
-			camino_actual.pop_back();
-			iteradores.pop_back();
-			continue;
-		}
-
-		auto i = iteradores.back();
-		iteradores.back()++;
-
-		bool encontrado = false;
-
-		for (int k = 0; k < camino_actual.size(); k++) {
-
-			if ((*i).to == camino_actual[k]) {
-				encontrado = true;
-			}
-		}
-
-		if (encontrado) {
-			continue;
-		}
-
-		camino_actual.push_back((*i).to);
-		iteradores.push_back(nodes[(*i).to].edges.begin());
-
-	}
-
-	return paths;
-}
-
-*/
-
-
-
-
-
-
-
-
-/*
-
-//GRAPH_COORD_INT.CPP
-#include "graph.h"
-
-struct Coord {
-
-	float x;
-	float y;
-
-};
-
-
-ostream& operator<<(ostream& os, const Coord& c) {
-
-	os << "[" << c.x << "," << c.y << "]";
-
-	return os;
-}
-
-
-
-int main() {
-
-	Graph<Coord, int> g;
-
-	int a = g.addNode({0, 0});
-	int b = g.addNode({3, 4});
-	int c = g.addNode({6, 0});
-	int d = g.addNode({3, -4});
-
-
-	g.addEdge(a, b, 5);
-	g.addEdge(a, d, 5);
-	g.addEdge(b, c, 5);
-	g.addEdge(d, c, 5);
-
-
-	cout << "Initial:\n";
-	g.print();
-
-	cout << "\nhasEdge(a, b): " << g.hasEdge(a, b) << "\n";
-	cout << "hasEdge(b, d): " << g.hasEdge(b, d) << "\n";
-
-	g.removeEdge(a, b);
-	cout << "\nAfter removeEdge(a, b):\n";
-	g.print();
-	cout << "hasEdge(a, b): " << g.hasEdge(a, b) << "\n";
-
-	g.removeNode(d);
-	cout << "\nAfter removeNode(d):\n";
-	g.print();
-
-	cout << "\nvertexCount: " << g.vertexCount() << "\n";
-
-	return 0;
-}
-
-
-*/
-
-
-
-
-
-
-/*
-
-// GRAPH_CHAR_INT.CPP
-
-#include "graph.h"
-
-int main() {
-
-	Graph<char, int> g;
-
-	int a = g.addNode('A');
-	int b = g.addNode('B');
-	int c = g.addNode('C');
-	int d = g.addNode('D');
-
-	g.addEdge(a, b, 5);
-	g.addEdge(a, c, 3);
-	g.addEdge(b, d, 7);
-	g.addEdge(c, d, 2);
-
-	cout << "Initial:\n";
-	g.print();
-
-	g.removeNode(b);
-	cout << "\nAfter removeNode(b):\n";
-	g.print();
-
-	return 0;
-}
-
-*/
-
-
-
-
-
-
-/*
-
-// GRAPH.H
-#pragma once
 #include <iostream>
 #include <vector>
 #include <list>
+#include <string>
 #include <cassert>
+#include <cmath>
 
 using namespace std;
 
+
+// ======================= GRAPH.H =======================
 
 template<typename E>
 class Edge {
@@ -1630,6 +821,612 @@ protected:
 
 
 
+// ======================= GRAPH_FINDS.H =======================
+
+template <typename N, typename E>
+class graph_finds : public Graph<N, E> {
 
 
-*/
+protected:
+
+	// matriz manual:
+	vector<vector<vector<int>>> tabla;
+
+
+public:
+
+	graph_finds(bool dir = false) : Graph<N, E>(dir) {
+
+	}
+
+
+	// llama al recursivo
+	vector<int> findPath(int from, int to) {
+
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> camino_actual;
+		camino_actual.push_back(from);
+		E peso_acumulado = 0;
+		vector<int> mejor_camino;
+		E mejor_peso = 0;
+
+
+		CaminoRecursivo(from, to, camino_actual, peso_acumulado, mejor_camino, mejor_peso);
+
+		return mejor_camino;
+
+	}
+	//aux
+	void CaminoRecursivo(int nodo_actual, int to, vector<int>& camino_actual, E peso_acum, vector<int>& mejor_camino, E& mejor_peso) {
+
+		if (nodo_actual == to) {
+			if (mejor_camino.empty() || peso_acum < mejor_peso) {
+				mejor_camino = camino_actual;
+				mejor_peso = peso_acum;
+			}
+
+			return;
+		}
+
+		for (auto i = this->nodes[nodo_actual].edges.begin(); i != this->nodes[nodo_actual].edges.end(); i++) {
+
+			bool encontrado = false;
+
+			for (int k = 0; k < camino_actual.size(); k++) {
+
+				if ((*i).to == camino_actual[k]) {
+					encontrado = true;
+				}
+			}
+
+			if (encontrado) {
+				continue;
+			}
+
+			camino_actual.push_back((*i).to);
+
+			CaminoRecursivo((*i).to, to, camino_actual, (peso_acum + (*i).data), mejor_camino, mejor_peso);
+
+			camino_actual.pop_back();
+
+		}
+
+	}
+
+
+	// con tabla manual
+	void precalcAllPaths() {
+
+		tabla.assign(this->numVertices, vector<vector<int>>(this->numVertices));
+
+		for (int i = 0; i < this->numVertices; i++) {
+
+			for (int j = 0; j < this->numVertices; j++) {
+
+				tabla[i][j] = findPath(i, j);
+			}
+		}
+	}
+
+
+	// el llamado a la tabla normal
+	vector<int> findPathFromPreCalc(int from, int to) {
+
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> path = tabla[from][to];
+
+		return path;
+	}
+
+};
+
+
+
+// ======================= GRAPH_COORD_INT =======================
+
+struct Coord {
+
+	float x;
+	float y;
+
+};
+
+
+ostream& operator<<(ostream& os, const Coord& c) {
+
+	os << "[" << c.x << "," << c.y << "]";
+
+	return os;
+}
+
+
+
+// ======================= GRAPH_CHAR_INT.CPP (ejemplo de uso) =======================
+
+void ejemplo_char_int() {
+
+	Graph<char, int> g;
+
+	int a = g.addNode('A');
+	int b = g.addNode('B');
+	int c = g.addNode('C');
+	int d = g.addNode('D');
+
+	g.addEdge(a, b, 5);
+	g.addEdge(a, c, 3);
+	g.addEdge(b, d, 7);
+	g.addEdge(c, d, 2);
+
+	cout << "Initial:\n";
+	g.print();
+
+	g.removeNode(b);
+	cout << "\nAfter removeNode(b):\n";
+	g.print();
+}
+
+
+
+// ======================= GRAPH_COORD_INT.CPP (ejemplo de uso) =======================
+
+void ejemplo_coord_int() {
+
+	Graph<Coord, int> g;
+
+	int a = g.addNode({0, 0});
+	int b = g.addNode({3, 4});
+	int c = g.addNode({6, 0});
+	int d = g.addNode({3, -4});
+
+
+	g.addEdge(a, b, 5);
+	g.addEdge(a, d, 5);
+	g.addEdge(b, c, 5);
+	g.addEdge(d, c, 5);
+
+
+	cout << "Initial:\n";
+	g.print();
+
+	cout << "\nhasEdge(a, b): " << g.hasEdge(a, b) << "\n";
+	cout << "hasEdge(b, d): " << g.hasEdge(b, d) << "\n";
+
+	g.removeEdge(a, b);
+	cout << "\nAfter removeEdge(a, b):\n";
+	g.print();
+	cout << "hasEdge(a, b): " << g.hasEdge(a, b) << "\n";
+
+	g.removeNode(d);
+	cout << "\nAfter removeNode(d):\n";
+	g.print();
+
+	cout << "\nvertexCount: " << g.vertexCount() << "\n";
+}
+
+
+
+// ======================= GRAPH_FINDS_MAIN.CPP (prueba de busquedas) =======================
+
+string texto(graph_finds<char, int>& g, const vector<int>& camino) {
+
+	string s = "";
+
+	for (int i = 0; i < camino.size(); i++) {
+
+		if (i > 0) {
+			s += " ";
+		}
+
+		s += g.getNode(camino[i]).data;
+	}
+
+	if (s == "") {
+		s = "(vacio)";
+	}
+
+	return s;
+}
+
+
+bool probar(graph_finds<char, int>& g, int desde, int hasta, string esperado) {
+
+	vector<int> p_recursivo = g.findPath(desde, hasta);
+	vector<int> p_tabla = g.findPathFromPreCalc(desde, hasta);
+
+	string t_recursivo = texto(g, p_recursivo);
+	string t_tabla = texto(g, p_tabla);
+
+	bool ok = (t_recursivo == esperado && t_tabla == esperado);
+
+	cout << g.getNode(desde).data << " -> " << g.getNode(hasta).data << endl;
+	cout << "  esperado:   " << esperado << endl;
+	cout << "  recursivo:  " << t_recursivo << endl;
+	cout << "  tabla:      " << t_tabla << endl;
+
+	if (ok) {
+		cout << "  OK" << endl;
+	}
+	else {
+		cout << "  FALLA" << endl;
+	}
+
+	cout << endl;
+
+	return ok;
+}
+
+
+int main() {
+
+	cout << "===== graph_char_int =====\n";
+	ejemplo_char_int();
+
+	cout << "\n===== graph_coord_int =====\n";
+	ejemplo_coord_int();
+
+	cout << "\n===== graph_finds =====\n";
+
+	graph_finds<char, int> g(true);
+
+
+	int nA = g.addNode('A');
+	int nB = g.addNode('B');
+	int nC = g.addNode('C');
+	int nD = g.addNode('D');
+	int nE = g.addNode('E');
+	int nX = g.addNode('X');
+
+
+	g.addEdge(nA, nB, 3);
+	g.addEdge(nA, nC, 7);
+	g.addEdge(nB, nC, 1);
+	g.addEdge(nB, nD, 4);
+	g.addEdge(nD, nX, 2);
+	g.addEdge(nC, nE, 2);
+	g.addEdge(nE, nD, 5);
+	g.addEdge(nE, nX, 3);
+
+
+	cout << "GRAFO:" << endl;
+	g.print();
+	cout << endl;
+
+	g.precalcAllPaths();
+
+	int correctos = 0;
+	int total = 0;
+
+	// esperado = camino de menor peso. En un empate, el primero que llega segun el orden de las listas
+
+	// empate de peso 9 con A B D X
+	total++;
+	if (probar(g, nA, nX, "A B C E X")) {
+		correctos++;
+	}
+
+	// la arista directa A -> C pesa 7, por B pesa 4
+	total++;
+	if (probar(g, nA, nC, "A B C")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nD, "A B D")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nE, "A B C E")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nA, nA, "A")) {
+		correctos++;
+	}
+
+	// empate de peso 6 con B D X
+	total++;
+	if (probar(g, nB, nX, "B C E X")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nC, nX, "C E X")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nE, nD, "E D")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nE, nX, "E X")) {
+		correctos++;
+	}
+
+	// grafo dirigido: no hay camino de vuelta
+	total++;
+	if (probar(g, nX, nA, "(vacio)")) {
+		correctos++;
+	}
+
+	total++;
+	if (probar(g, nD, nA, "(vacio)")) {
+		correctos++;
+	}
+
+	cout << "Casos esperados correctos: " << correctos << " de " << total << endl;
+
+	return 0;
+}
+
+
+
+
+
+
+// =====================================================================
+// ======================= EXTRA: BUSQUEDA ITERATIVA ===================
+// =====================================================================
+
+template <typename N, typename E>
+class graph_finds_iter : public graph_finds<N, E> {
+
+public:
+
+	graph_finds_iter(bool dir = false) : graph_finds<N, E>(dir) {
+
+	}
+
+	// iterativo: todo dentro de la funcion, sin auxiliar y sin recursion
+	vector<int> findPathIterativo(int from, int to) {
+
+		this->validateVertex(from);
+		this->validateVertex(to);
+
+		vector<int> camino_actual;
+		vector<E> pesos;
+		vector<typename list<Edge<E>>::iterator> iteradores;
+
+		E peso_inicial = 0;
+		camino_actual.push_back(from);
+		pesos.push_back(peso_inicial);
+		iteradores.push_back(this->nodes[from].edges.begin());
+
+		vector<int> mejor_camino;
+		E mejor_peso = 0;
+
+		while (!camino_actual.empty()) {
+
+			int nodo_actual = camino_actual.back();
+
+			if (nodo_actual == to) {
+				if (mejor_camino.empty() || pesos.back() < mejor_peso) {
+					mejor_camino = camino_actual;
+					mejor_peso = pesos.back();
+				}
+
+				camino_actual.pop_back();
+				pesos.pop_back();
+				iteradores.pop_back();
+				continue;
+			}
+
+			if (iteradores.back() == this->nodes[nodo_actual].edges.end()) {
+
+				camino_actual.pop_back();
+				pesos.pop_back();
+				iteradores.pop_back();
+				continue;
+			}
+
+			auto i = iteradores.back();
+			iteradores.back()++;
+
+			bool encontrado = false;
+
+			for (int k = 0; k < camino_actual.size(); k++) {
+
+				if ((*i).to == camino_actual[k]) {
+					encontrado = true;
+				}
+			}
+
+			if (encontrado) {
+				continue;
+			}
+
+			camino_actual.push_back((*i).to);
+			pesos.push_back(pesos.back() + (*i).data);
+			iteradores.push_back(this->nodes[(*i).to].edges.begin());
+
+		}
+
+		return mejor_camino;
+	}
+
+};
+
+
+
+
+// =====================================================================
+// ======================= CITY: LOGICA CON COORDENADAS ================
+// =====================================================================
+
+class CityGraph : public Graph<Coord, int> {
+
+
+public:
+
+	CityGraph(bool dir = false) : Graph<Coord, int>(dir) {
+
+	}
+
+	// distancia euclidiana al cuadrado entre dos nodos (sin raiz, el orden de cercania es el mismo)
+	float distancia_cuadrada(int a, int b) {
+
+		float dx = nodes[a].data.x - nodes[b].data.x;
+		float dy = nodes[a].data.y - nodes[b].data.y;
+
+		return dx * dx + dy * dy;
+	}
+
+
+
+	// llama al recursivo guiado
+	vector<int> findPathCoord(int from, int to) {
+
+		validateVertex(from);
+		validateVertex(to);
+
+		vector<int> camino_actual;
+		camino_actual.push_back(from);
+		vector<int> mejor_camino;
+		int mejor_peso = 0;
+
+
+		CaminoGuiado(from, to, camino_actual, 0, mejor_camino, mejor_peso);
+
+		return mejor_camino;
+	}
+	//aux
+	void CaminoGuiado(int nodo_actual, int to, vector<int>& camino_actual, int peso_acum, vector<int>& mejor_camino, int& mejor_peso) {
+
+		// si ya hay un camino igual o mejor, este no sirve
+		if (!mejor_camino.empty() && peso_acum >= mejor_peso) {
+			return;
+		}
+
+		if (nodo_actual == to) {
+			mejor_camino = camino_actual;
+			mejor_peso = peso_acum;
+			return;
+		}
+
+		vector<Edge<int>> salidas;
+
+		for (auto i = nodes[nodo_actual].edges.begin(); i != nodes[nodo_actual].edges.end(); i++) {
+			salidas.push_back(*i);
+		}
+
+		vector<bool> usada(salidas.size(), false);
+
+		for (int k = 0; k < salidas.size(); k++) {
+
+			// la salida sin usar que deja al nodo mas cerca del destino
+			int elegida = -1;
+
+			for (int m = 0; m < salidas.size(); m++) {
+
+				if (usada[m]) {
+					continue;
+				}
+
+				if (elegida == -1 || distancia_cuadrada(salidas[m].to, to) < distancia_cuadrada(salidas[elegida].to, to)) {
+					elegida = m;
+				}
+			}
+
+			usada[elegida] = true;
+
+			bool encontrado = false;
+
+			for (int j = 0; j < camino_actual.size(); j++) {
+
+				if (salidas[elegida].to == camino_actual[j]) {
+					encontrado = true;
+				}
+			}
+
+			if (encontrado) {
+				continue;
+			}
+
+			camino_actual.push_back(salidas[elegida].to);
+
+			CaminoGuiado(salidas[elegida].to, to, camino_actual, peso_acum + salidas[elegida].data, mejor_camino, mejor_peso);
+
+			camino_actual.pop_back();
+		}
+	}
+
+
+
+	float distancia(int a, int b) {
+
+		return sqrt(distancia_cuadrada(a, b));
+	}
+
+	vector<int> findPathAStar(int from, int to) {
+
+		validateVertex(from);
+		validateVertex(to);
+
+		int n = numVertices;
+
+		vector<int> costo(n, 0);
+		vector<bool> alcanzado(n, false);
+		vector<bool> cerrado(n, false);
+		vector<int> anterior(n, -1);
+
+		alcanzado[from] = true;
+
+		while (true) {
+
+			// el nodo pendiente de menor costo + distancia al destino
+			int actual = -1;
+
+			for (int i = 0; i < n; i++) {
+
+				if (alcanzado[i] && !cerrado[i] && (actual == -1 || costo[i] + distancia(i, to) < costo[actual] + distancia(actual, to))) {
+					actual = i;
+				}
+			}
+
+			if (actual == -1) {
+				break;
+			}
+
+			cerrado[actual] = true;
+
+			if (actual == to) {
+				break;
+			}
+
+			for (auto i = nodes[actual].edges.begin(); i != nodes[actual].edges.end(); i++) {
+
+				int vecino = (*i).to;
+				int nuevo = costo[actual] + (*i).data;
+
+				if (!cerrado[vecino] && (!alcanzado[vecino] || nuevo < costo[vecino])) {
+					costo[vecino] = nuevo;
+					alcanzado[vecino] = true;
+					anterior[vecino] = actual;
+				}
+			}
+		}
+
+		vector<int> camino;
+
+		if (!alcanzado[to]) {
+			return camino;
+		}
+
+		int p = to;
+
+		while (p != -1) {
+			camino.insert(camino.begin(), p);
+			p = anterior[p];
+		}
+
+		return camino;
+	}
+
+};

@@ -349,1748 +349,801 @@ aca ponemos un operador parentesis. es mas estiticap ara el no es funcional, es 
 
 */
 
+
+/*-----------------------------------------------------------------------------------------------------------*/
+
+
 /*
-
-VERSION 6 MATRIZ ESPARTANA LIST CONTENEDOR RARO PERO CON FE ES FIJA.
-
-
-#include <iostream>
-#include <list>
-
-using namespace std;
-
-class CNode {
-public:
-	int value;
-	int row;
-	int column;
-
-	CNode(int v, int r, int c) {
-		value = v;
-		row = r;
-		column = c;
-	}
-
-};
-
-
-class MatrizV6;
-
-class CX {
-private:
-
-	int r;
-	int c;
-	MatrizV6* pm;
-public:
-
-	CX(int row, int column, MatrizV6* ptr) {
-		r = row;
-		c = column;
-		pm = ptr;
-	}
-
-	operator int();
-
-	CX& operator=(int v);
-
-};
-
-
-
-class MatrizV6 {
-private:
-	list<CNode> l;
-
-public:
-
-	int get(int r, int c);
-
-	void set(int v, int r, int c);
-
-	CX operator()(int r, int c);
-
-
-};
-
-int MatrizV6::get(int r, int c) {
-
-	CNode nodo(0, r, c);
-
-
-	for (auto i = l.begin(); i != l.end(); i++) {
-		if (nodo.row ==  i->row && nodo.column == i->column ) {
-			return i->value;
-		}
-	}
-
-	return 0;
-
-}
-
-void MatrizV6::set(int v, int r, int c) {
-
-	CNode nodo(v, r, c);
-
-	if (v == 0) {
-
-		for (auto i = l.begin(); i != l.end(); i++) {
-			if (nodo.row == i->row && nodo.column == i->column) {
-
-				l.erase(i);
-
-				return;
-
-			}
-		}
-
-	}
-	else {
-
-		auto i = l.begin();
-
-		for (i ; i != l.end(); i++) {
-			if (nodo.row == i->row && nodo.column == i->column) {
-
-				i = l.erase(i);
-
-				l.insert(i, nodo);
-
-				return;
-
-			}
-		}
-
-		l.insert(i, nodo);
-	}
-
-
-}
-
-CX MatrizV6::operator()(int r, int c) {
-
-	return CX(r, c, this);
-
-}
-
-CX::operator int() {
-
-	return pm->get(r, c);
-}
-
-CX& CX::operator=(int v) {
-	pm->set(v, r, c);
-	return *this;
-}
-
-
-// para rpobar:
-
-void probar(const char* nombre, int obtenido, int esperado) {
-	if (obtenido == esperado)
-		cout << "OK    " << nombre << endl;
-	else
-		cout << "FALLO " << nombre << " -> salio " << obtenido
-		<< ", esperaba " << esperado << endl;
-}
-
-int main() {
-
-	MatrizV6 m;
-
-	// 1. casilla vacía
-	probar("vacia devuelve 0", m(0, 3), 0);
-
-	// 2. guardar y leer
-	m(0, 3) = 4;
-	probar("guardar 4 en (0,3)", m(0, 3), 4);
-
-	// 3. sobrescribir una casilla que ya existe
-	m(0, 3) = 9;
-	probar("sobrescribir (0,3) con 9", m(0, 3), 9);
-
-	// 4. guardar 0 borra el nodo
-	m(0, 3) = 0;
-	probar("guardar 0 en (0,3)", m(0, 3), 0);
-
-	// 5. guardar 0 en casilla vacía (no debe romper nada)
-	m(2, 2) = 0;
-	probar("0 en casilla vacia", m(2, 2), 0);
-
-	// 6. varias casillas no se pisan entre sí
-	m(1, 1) = 5;
-	m(1, 2) = 6;
-	m(2, 1) = 7;
-	m(0, 0) = 8;
-	probar("(1,1)", m(1, 1), 5);
-	probar("(1,2)", m(1, 2), 6);
-	probar("(2,1)", m(2, 1), 7);
-	probar("(0,0)", m(0, 0), 8);
-
-	// 7. borrar una no afecta a las demás
-	m(1, 2) = 0;
-	probar("(1,2) borrada", m(1, 2), 0);
-	probar("(1,1) sigue", m(1, 1), 5);
-	probar("(2,1) sigue", m(2, 1), 7);
-
-	// 8. volver a llenar una casilla borrada
-	m(1, 2) = 3;
-	probar("(1,2) reinsertada", m(1, 2), 3);
-
-	// 9. esquinas
-	m(0, 3) = 1;
-	m(3, 0) = 2;
-	m(3, 3) = 3;
-	probar("esquina (0,3)", m(0, 3), 1);
-	probar("esquina (3,0)", m(3, 0), 2);
-	probar("esquina (3,3)", m(3, 3), 3);
-
-	// 10. misma fila, distinta columna / misma columna, distinta fila
-	probar("(3,1) vacia", m(3, 1), 0);
-	probar("(1,3) vacia", m(1, 3), 0);
-
-	// 11. valor negativo
-	m(2, 3) = -5;
-	probar("negativo en (2,3)", m(2, 3), -5);
-
-}
-
-
+    MATRIZ DISPERSA - VERSIONES DE CLASE
+
+    Para cambiar de version:
+    1. Deja activa UNA sola implementacion CSparseMatrix<T>.
+    2. Comenta la implementacion activa y descomenta la que quieras probar.
+    3. Mantén activa la seccion de prueba del final.
+
+    Regla comun: los ceros no se almacenan. Una coordenada que no existe
+    devuelve T{}.
+
+    VERSIONES:
+      1. Lista enlazada simple (matriz cuadrada)
+      2. Arreglo de listas (matriz cuadrada)
+      3. Matriz ortogonal (filas y columnas independientes)
+      4. Arbol binario de busqueda
+      5. std::set
+      6. std::list
+      7. std::vector
+      8. std::deque
+
+    Se conserva la idea de busqueda por coordenadas y, donde corresponde,
+    la busqueda con puntero a puntero del profesor.
 */
 
-
-
-
-
-
-
-
-
-
-
-
-/*
-VERSION 5 DE LA MATRIZ, AHORA CON EL CONTENEDOR SET QUE ASCO.
-
 #include <iostream>
+#include <cassert>
+using namespace std;
+
+// ============================================================================
+// VERSION 1 - LISTA ENLAZADA SIMPLE
+// ============================================================================
+
+template <class T>
+class CSparseMatrix {
+private:
+    struct CNode {
+        T value;
+        int row;
+        int column;
+        CNode* next;
+
+        CNode(T v, int r, int c) {
+            value = v;
+            row = r;
+            column = c;
+            next = nullptr;
+        }
+    };
+
+    CNode* head;
+    int TAM;
+
+    bool find(CNode**& p, int r, int c) {
+        while (*p && ((*p)->row < r || ((*p)->row == r && (*p)->column < c))) {
+            p = &((*p)->next);
+        }
+        return *p && (*p)->row == r && (*p)->column == c;
+    }
+
+    bool insert(T v, int r, int c) {
+        CNode** p = &head;
+        if (!find(p, r, c)) {
+            CNode* nuevo = new CNode(v, r, c);
+            nuevo->next = *p;
+            *p = nuevo;
+            return true;
+        }
+        return false;
+    }
+
+    bool remove(int r, int c) {
+        CNode** p = &head;
+        if (find(p, r, c)) {
+            CNode* tmp = *p;
+            *p = (*p)->next;
+            delete tmp;
+            return true;
+        }
+        return false;
+    }
+
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM && c >= 0 && c < TAM);
+    }
+
+public:
+    CSparseMatrix(int t, int tc = -1) {
+        assert(t > 0 && (tc == -1 || tc == t));
+        TAM = t;
+        head = nullptr;
+    }
+
+    ~CSparseMatrix() {
+        CNode* p = head;
+        while (p != nullptr) {
+            CNode* tmp = p;
+            p = p->next;
+            delete tmp;
+        }
+    }
+
+    T get(int r, int c) const {
+        const_cast<CSparseMatrix*>(this)->validar(r, c);
+        CNode** p = const_cast<CNode**>(&head);
+        if (const_cast<CSparseMatrix*>(this)->find(p, r, c)) {
+            return (*p)->value;
+        }
+        return T{};
+    }
+
+    void set(T v, int r, int c) {
+        validar(r, c);
+        if (v == T{}) {
+            remove(r, c);
+        }
+        else if (!insert(v, r, c)) {
+            CNode** p = &head;
+            find(p, r, c);
+            (*p)->value = v;
+        }
+    }
+
+    class CX {
+    private:
+        int r;
+        int c;
+        CSparseMatrix<T>* pm;
+    public:
+        CX(int row, int column, CSparseMatrix<T>* ptr) {
+            r = row;
+            c = column;
+            pm = ptr;
+        }
+        operator T() const { return pm->get(r, c); }
+        CX& operator=(T v) {
+            pm->set(v, r, c);
+            return *this;
+        }
+    };
+
+    CX operator()(int r, int c) { return CX(r, c, this); }
+};
+
+// ============================================================================
+// VERSION 2 - ARREGLO DE LISTAS (MATRIZ CUADRADA)
+// Para activarla: comenta VERSION 1 y descomenta este bloque.
+// ============================================================================
+/*
+#include <iostream>
+#include <cassert>
+using namespace std;
+
+template <class T>
+class CSparseMatrix {
+private:
+    struct CNode {
+        T value;
+        int column;
+        CNode* next;
+        CNode(T v, int c) { value = v; column = c; next = nullptr; }
+    };
+    int TAM;
+    CNode** FILAS;
+
+    bool find(CNode**& p, int r, int c) {
+        p = FILAS + r;
+        while (*p && (*p)->column < c) {
+            p = &((*p)->next);
+        }
+        return *p && (*p)->column == c;
+    }
+    bool remove(int r, int c) {
+        CNode** p;
+        if (find(p, r, c)) {
+            CNode* tmp = *p;
+            *p = (*p)->next;
+            delete tmp;
+            return true;
+        }
+        return false;
+    }
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM && c >= 0 && c < TAM);
+    }
+public:
+    CSparseMatrix(int t, int tc = -1) {
+        assert(t > 0 && (tc == -1 || tc == t));
+        TAM = t;
+        FILAS = new CNode*[TAM];
+        for (CNode** p = FILAS; p < FILAS + TAM; p++) { *p = nullptr; }
+    }
+    ~CSparseMatrix() {
+        for (CNode** p = FILAS; p < FILAS + TAM; p++) {
+            CNode* q = *p;
+            while (q != nullptr) { CNode* tmp = q; q = q->next; delete tmp; }
+        }
+        delete[] FILAS;
+    }
+    T get(int r, int c) const {
+        validar(r, c);
+        CNode** p;
+        if (const_cast<CSparseMatrix*>(this)->find(p, r, c)) {
+        	return (*p)->value;
+        }
+        return T{};
+    }
+    void set(T v, int r, int c) {
+        validar(r, c);
+        if (v == T{}) {
+            remove(r, c);
+        }
+        else {
+            CNode** p;
+            if (find(p, r, c)) {
+            	(*p)->value = v;
+            }
+            else {
+                CNode* nuevo = new CNode(v, c);
+                nuevo->next = *p;
+                *p = nuevo;
+            }
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f, int col, CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r, int c) { return CX(r,c,this); }
+};
+*/
+
+// ============================================================================
+// VERSION 3 - MATRIZ ORTOGONAL (FILAS Y COLUMNAS INDEPENDIENTES)
+// ============================================================================
+/*
+#include <iostream>
+#include <cassert>
+using namespace std;
+
+template <class T>
+class CSparseMatrix {
+private:
+    struct CNode {
+        T value;
+        int fila;
+        int columna;
+        CNode* next;
+        CNode* down;
+        CNode(T v, int f, int c) {
+            value=v; fila=f; columna=c; next=nullptr; down=nullptr;
+        }
+    };
+    int TAM_F;
+    int TAM_C;
+    CNode** FILAS;
+    CNode** COLUM;
+
+    bool findx(CNode**& p, int f, int c) {
+        p = FILAS + f;
+        while (*p && (*p)->columna < c) { p = &((*p)->next); }
+        return *p && (*p)->columna == c;
+    }
+    bool findy(CNode**& p, int f, int c) {
+        p = COLUM + c;
+        while (*p && (*p)->fila < f) { p = &((*p)->down); }
+        return *p && (*p)->fila == f;
+    }
+    bool insert(T v, int f, int c) {
+        CNode** pf;
+        CNode** pc;
+        bool existeF = findx(pf, f, c);
+        bool existeC = findy(pc, f, c);
+        if (!existeF && !existeC) {
+            CNode* nodo = new CNode(v, f, c);
+            nodo->next = *pf;
+            *pf = nodo;
+            nodo->down = *pc;
+            *pc = nodo;
+            return true;
+        }
+        assert(existeF && existeC);
+        (*pf)->value = v;
+        return false;
+    }
+    bool remove(int f, int c) {
+        CNode** pf;
+        CNode** pc;
+        bool existeF = findx(pf, f, c);
+        bool existeC = findy(pc, f, c);
+        if (existeF && existeC) {
+            CNode* tmp = *pf;
+            *pf = (*pf)->next;
+            *pc = (*pc)->down;
+            delete tmp;
+            return true;
+        }
+        return false;
+    }
+    void validar(int f, int c) const {
+        assert(f >= 0 && f < TAM_F && c >= 0 && c < TAM_C);
+    }
+public:
+    CSparseMatrix(int tf, int tc) {
+        assert(tf>0 && tc>0);
+        TAM_F=tf; TAM_C=tc;
+        FILAS=new CNode*[TAM_F];
+        COLUM=new CNode*[TAM_C];
+        for (CNode** p=FILAS; p<FILAS+TAM_F; p++) { *p=nullptr; }
+        for (CNode** p=COLUM; p<COLUM+TAM_C; p++) { *p=nullptr; }
+    }
+    ~CSparseMatrix() {
+        for (CNode** p=FILAS; p<FILAS+TAM_F; p++) {
+            CNode* q=*p;
+            while (q) { CNode* tmp=q; q=q->next; delete tmp; }
+        }
+        delete[] FILAS;
+        delete[] COLUM;
+    }
+    T get(int f, int c) const {
+        validar(f,c);
+        CNode** p;
+        if (const_cast<CSparseMatrix*>(this)->findx(p,f,c)) {
+        	return (*p)->value;
+        }
+        return T{};
+    }
+    void set(T v, int f, int c) {
+        validar(f,c);
+        if (v == T{}) {
+            remove(f, c);
+        }
+        else {
+            insert(v, f, c);
+        }
+    }
+    class CX {
+        int fila; int columna; CSparseMatrix<T>* pm;
+    public:
+        CX(CSparseMatrix<T>* p, int f, int c) { pm=p; fila=f; columna=c; }
+        operator T() const { return pm->get(fila,columna); }
+        CX& operator=(T v) { pm->set(v,fila,columna); return *this; }
+    };
+    CX operator()(int f, int c) { return CX(this,f,c); }
+};
+*/
+
+// ============================================================================
+// VERSION 4 - ARBOL BINARIO DE BUSQUEDA ORDENADO POR COORDENADAS
+// ============================================================================
+/*
+#include <iostream>
+#include <cassert>
+using namespace std;
+
+template <class T>
+class CSparseMatrix {
+private:
+    struct CNode {
+        T value;
+        int row;
+        int column;
+        CNode* nodes[2];
+
+        CNode(T v,int r,int c) {
+            value=v;
+            row=r;
+            column=c;
+            nodes[0]=nullptr;
+            nodes[1]=nullptr;
+        }
+    };
+    CNode* root;
+    int TAM_ROW; int TAM_COLUMN;
+    bool find(CNode**& p,int r,int c) {
+        while (*p) {
+            if ((*p)->row > r) {
+            	p=&((*p)->nodes[0]);
+            }
+            else if ((*p)->row == r) {
+                if ((*p)->column > c) {
+                	p=&((*p)->nodes[0]);
+                }
+                else if ((*p)->column == c) {
+                	return true;
+                }
+                else { p=&((*p)->nodes[1]); }
+            }
+            else { p=&((*p)->nodes[1]); }
+        }
+        return false;
+    }
+    bool insert(T v,int r,int c) {
+        CNode** p=&root;
+        if (!find(p,r,c)) {
+        	*p=new CNode(v,r,c); return true;
+        }
+        (*p)->value=v;
+        return false;
+    }
+    bool remove(int r,int c) {
+        CNode** p=&root;
+        if (!find(p,r,c)) {
+        	return false;
+        }
+        if ((*p)->nodes[0] && (*p)->nodes[1]) {
+            CNode** pred=&((*p)->nodes[0]);
+            while ((*pred)->nodes[1]) { pred=&((*pred)->nodes[1]); }
+            CNode* borrar=*pred;
+            (*p)->value=borrar->value;
+            (*p)->row=borrar->row;
+            (*p)->column=borrar->column;
+            *pred=borrar->nodes[0];
+            delete borrar;
+            return true;
+        }
+        CNode* borrar=*p;
+        if ((*p)->nodes[0]) {
+        	*p=(*p)->nodes[0];
+        }
+        else { *p=(*p)->nodes[1]; }
+        delete borrar;
+        return true;
+    }
+    void destruir(CNode* p) {
+        if (p==nullptr) {
+        	return;
+        }
+        destruir(p->nodes[0]);
+        destruir(p->nodes[1]);
+        delete p;
+    }
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUMN);
+    }
+public:
+    CSparseMatrix(int tr, int tc) {
+        assert(tr > 0 && tc > 0);
+        TAM_ROW = tr;
+        TAM_COLUMN = tc;
+        root = nullptr;
+    }
+    ~CSparseMatrix() {
+        destruir(root);
+    }
+    T get(int r,int c) const {
+        validar(r,c); CNode** p=const_cast<CNode**>(&root);
+        if (const_cast<CSparseMatrix*>(this)->find(p,r,c)) {
+        	return (*p)->value;
+        }
+        return T{};
+    }
+    void set(T v, int r, int c) {
+        validar(r, c);
+        if (v == T{}) {
+            remove(r, c);
+        }
+        else {
+            insert(v, r, c);
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f,int col,CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r,int c) { return CX(r,c,this); }
+};
+*/
+
+// ============================================================================
+// VERSION 5 - CONTENEDOR SET
+// ============================================================================
+/*
+#include <iostream>
+#include <cassert>
 #include <set>
 using namespace std;
 
-// VERSION PARA USAR EL COMPARADOR FUERA DEL NODO:
-class CNode {
-public:
-	int value;
-	int row;
-	int column;
-
-	CNode(int v, int r, int c) {
-		value = v;
-		row = r;
-		column = c;
-	}
-	// sin operator<
-};
-
-// función suelta, fuera de todas las clases
-bool comparar(const CNode& a, const CNode& b) {
-
-	if (a.row < b.row) {          // a va antes que b
-		return true;
-	}
-	else if (a.row == b.row) {
-		return a.column < b.column;
-	}
-	else {
-		return false;
-	}
-
-}
-
-class MatrizV5 {
-
+template <class T>
+class CSparseMatrix {
 private:
-
-	set<CNode, bool(*)(const CNode&, const CNode&)> contenedor;
-	int TAM_ROW;
-	int TAM_COLUM;
-
+    struct CNode {
+        T value; int row; int column;
+        CNode(T v,int r,int c) { value=v; row=r; column=c; }
+        bool operator<(const CNode& n) const {
+            if (row < n.row) {
+            	return true;
+            }
+            else if (row == n.row) {
+            	return column < n.column;
+            }
+            else { return false; }
+        }
+    };
+    std::set<CNode> contenedor;
+    int TAM_ROW; int TAM_COLUM;
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUM);
+    }
 public:
-
-	MatrizV5(int tr, int tc) : contenedor(comparar) {
-		TAM_ROW = tr;
-		TAM_COLUM = tc;
-	}
-
-	// get, set, operator() no cambian
+    CSparseMatrix(int tr, int tc) {
+        assert(tr > 0 && tc > 0);
+        TAM_ROW = tr;
+        TAM_COLUM = tc;
+    }
+    T get(int r,int c) const {
+        validar(r,c); CNode n(T{},r,c); auto encontrado=contenedor.find(n);
+        if (encontrado!=contenedor.end()) {
+        	return encontrado->value;
+        }
+        return T{};
+    }
+    void set(T v,int r,int c) {
+        validar(r,c); CNode n(v,r,c); auto encontrado=contenedor.find(n);
+        if (v == T{}) {
+            if (encontrado != contenedor.end()) {
+                contenedor.erase(encontrado);
+            }
+        }
+        else {
+            if (encontrado!=contenedor.end()) {
+            	contenedor.erase(encontrado);
+            }
+            contenedor.insert(n);
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f,int col,CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r,int c) { return CX(r,c,this); }
 };
-// NADA MAS, solo eso cambia, el resto se mantiene igual como nosoros lo habiamos hecho aqui:
-// ESTA VERSION DE ABAJO SERIA LA.. MAS TRANQUILA?...
-
-class CNode {
-public:
-	int value;
-	int row;
-	int column;
-
-	CNode(int v, int r, int c) {
-		value = v;
-		row = r;
-		column = c;
-	}
-
-	bool operator<(const CNode& n) const;
-
-};
-
-class MatrizV5;
-
-class CX {
-private:
-	int r;
-	int c;
-	MatrizV5* pm;
-public:
-	CX(int row, int column, MatrizV5* direccion) {
-		r = row;
-		c = column;
-		pm = direccion;
-	}
-
-	operator int();
-
-	CX& operator= (int v);
-
-};
-
-class MatrizV5 {
-
-private:
-
-	set<CNode> contenedor;
-	int TAM_ROW;
-	int TAM_COLUM;
-
-public:
-
-	MatrizV5(int tr, int tc) {
-		TAM_ROW = tr;
-		TAM_COLUM = tc;
-	}
-
-	int get(int r, int c);
-
-	void set(int v, int r, int c);
-
-	CX operator() (int r, int c);
-
-};
-
-
-
-/// Logica para el SET
-// row : el que vive dentro
-// n.row : el que venimos a meter
-
-//  Se que es un arbol, pero imaginalo como vector. no hay de otra.
-
-bool CNode::operator<(const CNode& n) const {
-
-	if (row < n.row) { // row va antes que n.row
-		return true;
-	}
-	else if (row == n.row) {
-		return column < n.column;
-	}
-	else {
-		return false;
-	}
-
-}
-
-
-int MatrizV5::get(int r, int c) {
-
-	CNode n(0, r, c);
-
-	auto encontrado = contenedor.find(n);
-
-	if (encontrado != contenedor.end()) {
-		return encontrado->value;
-	}
-	else {
-		return 0;
-	}
-
-}
-
-void MatrizV5::set(int v, int r, int c) {
-
-	CNode n(v, r, c);
-
-	auto encontrado = contenedor.find(n);
-
-	if (v == 0) {
-		
-		if (encontrado != contenedor.end()) {
-			contenedor.erase(encontrado); // borra porque es 0 p
-		}
-
-	}
-	else {
-		
-		if (encontrado != contenedor.end()) { // si estaba, (no podemos reemplzar directo) ; borra e inserta.
-			contenedor.erase(encontrado);
-			contenedor.insert(n);
-		}
-		else {
-			contenedor.insert(n); // si no estaba, insertar normal
-		}
-
-	}
-
-
-}
-
-
-
-CX MatrizV5::operator() (int r, int c) {
-
-	return CX(r, c, this);
-
-}
-
-
-CX::operator int() {
-
-	return pm->get(r,c);
-
-}
-
-CX& CX::operator= (int v) {
-
-	pm->set(v,r,c);
-
-	return *this;
-}
-
-
-
-// RELLENO PARA PODER IMPRIMIR  Y VER LOS TESTS:
-
-void probar(const char* nombre, int obtenido, int esperado) {
-	if (obtenido == esperado)
-		cout << "OK    " << nombre << endl;
-	else
-		cout << "FALLO " << nombre << " -> salio " << obtenido
-		<< ", esperaba " << esperado << endl;
-}
-
-int main() {
-
-	MatrizV5 m(4, 4);
-
-	// 1. casilla vacía
-	probar("vacia devuelve 0", m(0, 3), 0);
-
-	// 2. guardar y leer
-	m(0, 3) = 4;
-	probar("guardar 4 en (0,3)", m(0, 3), 4);
-
-	// 3. sobrescribir una casilla que ya existe
-	m(0, 3) = 9;
-	probar("sobrescribir (0,3) con 9", m(0, 3), 9);
-
-	// 4. guardar 0 borra el nodo
-	m(0, 3) = 0;
-	probar("guardar 0 en (0,3)", m(0, 3), 0);
-
-	// 5. guardar 0 en casilla vacía (no debe romper nada)
-	m(2, 2) = 0;
-	probar("0 en casilla vacia", m(2, 2), 0);
-
-	// 6. varias casillas no se pisan entre sí
-	m(1, 1) = 5;
-	m(1, 2) = 6;
-	m(2, 1) = 7;
-	m(0, 0) = 8;
-	probar("(1,1)", m(1, 1), 5);
-	probar("(1,2)", m(1, 2), 6);
-	probar("(2,1)", m(2, 1), 7);
-	probar("(0,0)", m(0, 0), 8);
-
-	// 7. borrar una no afecta a las demás
-	m(1, 2) = 0;
-	probar("(1,2) borrada", m(1, 2), 0);
-	probar("(1,1) sigue", m(1, 1), 5);
-	probar("(2,1) sigue", m(2, 1), 7);
-
-	// 8. volver a llenar una casilla borrada
-	m(1, 2) = 3;
-	probar("(1,2) reinsertada", m(1, 2), 3);
-
-	// 9. esquinas
-	m(0, 3) = 1;
-	m(3, 0) = 2;
-	m(3, 3) = 3;
-	probar("esquina (0,3)", m(0, 3), 1);
-	probar("esquina (3,0)", m(3, 0), 2);
-	probar("esquina (3,3)", m(3, 3), 3);
-
-	// 10. misma fila, distinta columna / misma columna, distinta fila
-	probar("(3,1) vacia", m(3, 1), 0);
-	probar("(1,3) vacia", m(1, 3), 0);
-
-	// 11. valor negativo
-	m(2, 3) = -5;
-	probar("negativo en (2,3)", m(2, 3), -5);
-
-}
-
-
-
-
 */
 
-
-
-
-
-
-
+// ============================================================================
+// VERSION 6 - CONTENEDOR LIST
+// ============================================================================
 /*
-
-VERSION 4 DE LA MATRIZ, UN ARBOL BST MODIFICADO: 
-
 #include <iostream>
-#include <assert.h>
-
-#include <cstdlib> // para imprimir nomas
-
-
-
+#include <cassert>
+#include <list>
 using namespace std;
 
-
-class CNode {
-public:
-	int value;
-	int row;
-	int column;
-
-	CNode* left;
-	CNode* right;
-
-	CNode(int v, int r, int c) {
-		value = v;
-		row = r;
-		column = c;
-		left = nullptr;
-		right = nullptr;
-	}
-};
-
-class MatrizV4;
-
-
-class CX {
+template <class T>
+class CSparseMatrix {
 private:
-	
-	int row;
-	int column;
-
-	MatrizV4* pm;
+    struct CNode {
+        T value; int row; int column;
+        CNode(T v,int r,int c) { value=v; row=r; column=c; }
+    };
+    list<CNode> contenedor;
+    int TAM_ROW; int TAM_COLUM;
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUM);
+    }
 public:
-	CX(int r, int c, MatrizV4* ptr_this) {
-		row = r;
-		column = c;
-		pm = ptr_this;
-	}
-
-
-
-	CX& operator= (int v);
-
-	operator int();
-
+    CSparseMatrix(int tr, int tc) {
+        assert(tr > 0 && tc > 0);
+        TAM_ROW = tr;
+        TAM_COLUM = tc;
+    }
+    T get(int r,int c) const {
+        validar(r,c);
+        for (auto i=contenedor.begin(); i!=contenedor.end(); i++) {
+            if (i->row==r && i->column==c) {
+            	return i->value;
+            }
+        }
+        return T{};
+    }
+    void set(T v,int r,int c) {
+        validar(r,c);
+        for (auto i=contenedor.begin(); i!=contenedor.end(); i++) {
+            if (i->row==r && i->column==c) {
+                if (v == T{}) {
+                    contenedor.erase(i);
+                }
+                else {
+                    i->value = v;
+                }
+                return;
+            }
+        }
+        if (v != T{}) {
+            contenedor.push_back(CNode(v, r, c));
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f,int col,CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r,int c) { return CX(r,c,this); }
 };
-
-class MatrizV4 {
-
-private:
-
-	CNode* root;
-
-	int TAM_ROW;
-	int TAM_COLUMN;
-
-	void destruir(CNode* n);
-
-	bool find(CNode**& p, int r, int c);
-	bool ins(int v, int r , int c);
-	bool rem(int r, int c);
-
-public:
-
-	MatrizV4(int tam_r, int tam_c) {
-		TAM_ROW = tam_r;
-		TAM_COLUMN = tam_c;
-		root = nullptr;
-	}
-
-	~MatrizV4() {
-		destruir(root);
-	}
-
-	int get(int r, int c);
-
-	void set(int v, int r, int c);
-
-	CX operator()(int r, int c);
-
-
-	// solo para imprimir:
-	void mostrar();
-
-};
-
-void MatrizV4::destruir(CNode* n) {
-	if (n == nullptr) {
-		return;
-	}
-	// para liberar imagina un postorden:
-
-	destruir(n->left);
-
-	destruir(n->right);
-
-	delete n;
-}
-
-bool MatrizV4::find(CNode**& p, int r, int c) {
-
-	while (*p) {
-
-		if ((*p)->row > r) {
-
-			p = &((*p)->left);
-
-		}
-		else if ((*p)->row == r) {
-
-			if ((*p)->column > c) {
-
-				p = &((*p)->left);
-
-			}
-			else if ((*p)->column == c) {
-
-				return true;
-
-			}
-			else {
-
-				p = &((*p)->right);
-
-			}
-
-
-		}
-		else {
-			p = &((*p)->right);
-		}
-	}
-
-	return false;
-
-}
-
-
-bool MatrizV4::ins(int v, int r, int c) {
-
-	CNode** p = &root;
-
-	if (!find(p, r, c)) {
-		CNode* nodo = new CNode(v, r, c);
-		*p = nodo;
-		return true;
-	}
-	else {
-		(*p)->value = v;
-		return false;
-	}
-
-}
-
-
-bool MatrizV4::rem(int r, int c) {
-
-	CNode** p = &root;
-
-	if (find(p, r, c)) {
-
-		CNode* tmp;
-
-
-		if ((*p)->left != nullptr && (*p)->right != nullptr) {
-
-			CNode* padre = *p;
-			p = &((*p)->left);
-
-			while ((*p)->right != nullptr) {
-				p = &((*p)->right);
-			}
-
-			tmp = *p;
-
-			padre->value = tmp->value;
-			padre->row = tmp->row;
-			padre->column = tmp->column;
-
-		}
-
-
-		if ((*p)->left != nullptr || (*p)->right != nullptr) {
-			tmp = *p;
-			if ((*p)->left != nullptr) {
-				*p = (*p)->left;
-			}
-			else {
-				*p = (*p)->right;
-			}
-		}
-		else {
-			tmp = *p;
-			*p = nullptr;
-		}
-		delete tmp; 
-		return true;
-
-
-	}
-	else {
-		return false;
-	}
-
-}
-
-int MatrizV4::get(int r, int c) {
-
-	assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUMN);
-
-	CNode** p = &root;
-
-	if (find(p, r, c)) {
-		return (*p)->value;
-	}
-	else {
-		return 0;
-	}
-
-}
-
-
-void MatrizV4::set(int v, int r, int c) {
-
-	assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUMN);
-
-	if (v == 0) {
-		rem(r, c);
-	}
-	else {
-		ins(v, r, c);
-	}
-
-}
-
-
-CX MatrizV4::operator()(int r, int c) {
-
-	return CX(r, c, this);
-
-}
-
-
-CX& CX::operator= (int v) {
-
-	pm->set(v, row, column);
-
-	return *this;
-
-}
-
-CX::operator int() {
-
-	return pm->get(row, column);
-}
-
-
-void MatrizV4::mostrar() {
-	for (int r = 0; r < TAM_ROW; r++)
-		for (int c = 0; c < TAM_COLUMN; c++)
-			if (get(r, c) != 0)
-				cout << "(" << r << "," << c << ") = " << get(r, c) << endl;
-}
-
-
-
-
-int main() {
-	const int N = 6;
-	int fallos = 0;
-
-	// compara una matriz contra un arreglo normal (la "verdad") y reporta
-	auto verificar = [&](MatrizV4& m, int ref[N][N], const char* test) {
-		for (int r = 0; r < N; r++)
-			for (int c = 0; c < N; c++)
-				if (m.get(r, c) != ref[r][c]) {
-					cout << "FALLO " << test << " en (" << r << "," << c << "): get="
-						<< m.get(r, c) << " esperado=" << ref[r][c] << endl;
-					fallos++;
-					return;
-				}
-		cout << "OK    " << test << endl;
-		};
-
-	// TEST 1: ceros en todos lados (no deben crear nada)
-	{
-		MatrizV4 m(N, N); int ref[N][N] = {};
-		for (int r = 0; r < N; r++) for (int c = 0; c < N; c++) m.set(0, r, c);
-		verificar(m, ref, "TEST 1a: set(0) en toda la matriz vacia");
-		m.set(7, 2, 2); ref[2][2] = 7;
-		for (int r = 0; r < N; r++) for (int c = 0; c < N; c++)
-			if (r != 2 || c != 2) m.set(0, r, c);          // ceros alrededor de un unico dato
-		verificar(m, ref, "TEST 1b: ceros alrededor de un dato");
-	}
-
-	// TEST 2: full bucle: llenar todo, vaciar en orden raro, volver a llenar
-	{
-		MatrizV4 m(N, N); int ref[N][N] = {};
-		for (int r = 0; r < N; r++) for (int c = 0; c < N; c++) { m.set(r * N + c + 1, r, c); ref[r][c] = r * N + c + 1; }
-		verificar(m, ref, "TEST 2a: llena completa");
-		for (int r = N - 1; r >= 0; r--) for (int c = 0; c < N; c += 2) { m.set(0, r, c); ref[r][c] = 0; }
-		verificar(m, ref, "TEST 2b: vaciado parcial (reves)");
-		for (int c = 0; c < N; c++) for (int r = 0; r < N; r++) { m.set(0, r, c); ref[r][c] = 0; }
-		verificar(m, ref, "TEST 2c: vaciada total (por columnas)");
-		for (int r = 0; r < N; r++) for (int c = N - 1; c >= 0; c--) { m.set(1, r, c); ref[r][c] = 1; }
-		verificar(m, ref, "TEST 2d: llena de nuevo (orden inverso)");
-	}
-
-	// TEST 3: sobrescribir, borrar inexistentes y borrar dos veces lo mismo
-	{
-		MatrizV4 m(N, N); int ref[N][N] = {};
-		m.set(1, 4, 4); m.set(9, 4, 4); m.set(9, 4, 4); ref[4][4] = 9;
-		m.set(3, 1, 1); ref[1][1] = 3;
-		m.set(0, 5, 5); m.set(0, 0, 0);                     // inexistentes
-		m.set(0, 1, 1); m.set(0, 1, 1); ref[1][1] = 0;      // borrar dos veces
-		verificar(m, ref, "TEST 3: sobrescribir / inexistentes / doble borrado");
-	}
-
-	// TEST 4: borrar con 0, 1 y 2 hijos (incluida la raiz)
-	{
-		MatrizV4 m(N, N); int ref[N][N] = {};
-		int datos[][2] = { {3,3},{1,1},{5,5},{0,0},{2,2},{4,4},{5,0} };   // raiz (3,3) con dos hijos
-		for (auto& d : datos) { m.set(1, d[0], d[1]); ref[d[0]][d[1]] = 1; }
-		int borrar[][2] = { {0,0},{5,5},{1,1},{3,3},{2,2} };               // hoja, 1 hijo, 2 hijos, raiz...
-		for (auto& d : borrar) { m.set(0, d[0], d[1]); ref[d[0]][d[1]] = 0; }
-		verificar(m, ref, "TEST 4: borrados con 0/1/2 hijos y raiz");
-	}
-
-	// TEST 5: estres aleatorio (~1/3 ceros), verificando cada paso
-	{
-		MatrizV4 m(N, N); int ref[N][N] = {};
-		srand(12345);
-		int antes = fallos;
-		for (int i = 0; i < 30000 && fallos == antes; i++) {
-			int r = rand() % N, c = rand() % N;
-			int v = (rand() % 3 == 0) ? 0 : rand() % 9 + 1;
-			m.set(v, r, c); ref[r][c] = v;
-			for (int a = 0; a < N && fallos == antes; a++)
-				for (int b = 0; b < N; b++)
-					if (m.get(a, b) != ref[a][b]) {
-						cout << "FALLO TEST 5 en la operacion " << i << ", celda (" << a << "," << b << ")" << endl;
-						fallos++; break;
-					}
-		}
-		if (fallos == antes) cout << "OK    TEST 5: estres aleatorio" << endl;
-	}
-
-	// TEST 6: mv4(r,c) lectura y escritura
-	{
-		MatrizV4 m(4, 4);
-		m(1, 2) = 5; m(0, 3) = 7; m(2, 1) = 9;
-		int x = m(1, 2);
-		m(1, 2) = 0;
-		if (x == 5 && m(1, 2) == 0 && m(0, 3) == 7) cout << "OK    TEST 6: operator()" << endl;
-		else { cout << "FALLO TEST 6: operator()" << endl; fallos++; }
-		m.mostrar();
-	}
-
-	cout << (fallos == 0 ? "\nTODOS LOS TESTS PASARON" : "\nHAY FALLOS") << endl;
-}
-
 */
 
-
-
-
-
-
-
-
+// ============================================================================
+// VERSION 7 - CONTENEDOR VECTOR
+// ============================================================================
 /*
-
-VERSION 3 DE LA MATRIZ 
-
-
 #include <iostream>
-#include <assert.h>
+#include <cassert>
+#include <vector>
 using namespace std;
 
-class CNode {
-
-public:
-
-	int value;
-	int fila;
-	int columna;
-
-	CNode* next;
-	CNode* down;
-
-	CNode(int v, int f, int c) {
-		next = nullptr;
-		down = nullptr;
-		value = v;
-		fila = f;
-		columna = c;
-	}
-};
-
-
-class MatrizV3; // declarar que mas abajo esta todo el cuerpo.
-
-struct CX {
-
-	int fila;
-	int columna;
-	MatrizV3* pm;
-
-	CX(MatrizV3* mv3, int f, int c) {
-
-		pm = mv3; // guardamos el objeto del main
-		fila = f;
-		columna = c;
-
-	}
-
-	operator int(); // para cuando piden get
-
-	CX& operator= (int v);
-
-};
-
-class MatrizV3 {
-
+template <class T>
+class CSparseMatrix {
 private:
-
-
-	int TAM_F;
-	int TAM_C;
-
-	CNode** FILAS;
-
-	CNode** COLUM;
-
-
-	bool findF(CNode**& p, int f, int c);
-
-	bool findC(CNode**& p, int f, int c);
-
-
-	bool ins(int v, int f, int c);
-
-	bool rem(int f, int c);
-
-
-
+    struct CNode {
+        T value; int row; int column;
+        CNode(T v,int r,int c) { value=v; row=r; column=c; }
+    };
+    vector<CNode> contenedor;
+    int TAM_ROW; int TAM_COLUM;
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUM);
+    }
+    typename vector<CNode>::iterator find(int r,int c) {
+        auto i=contenedor.begin();
+        while (i!=contenedor.end() && (i->row<r || (i->row==r && i->column<c))) { i++; }
+        if (i!=contenedor.end() && i->row==r && i->column==c) {
+        	return i;
+        }
+        return contenedor.end();
+    }
 public:
-
-
-
-	MatrizV3(int tf, int tc) {
-		TAM_F = tf;
-		TAM_C = tc;
-
-
-		FILAS = new CNode * [TAM_F];
-		COLUM = new CNode * [TAM_C];
-
-
-		for (CNode** x = FILAS; x < FILAS + TAM_F; x++) {
-			*x = nullptr;
-		}
-
-		for (CNode** y = COLUM; y < COLUM + TAM_C; y++) {
-			*y = nullptr;
-		}
-
-	}
-
-	~MatrizV3() {
-
-		CNode** p = FILAS;
-		CNode* pp = nullptr;
-		CNode* tmp = nullptr;
-
-		while (p < FILAS + TAM_F) {
-
-			pp = *p;
-
-			while (pp != nullptr) {
-				tmp = pp;
-				pp = pp->next;
-				delete tmp;
-			}
-
-
-			p++;
-		}
-
-		delete[] FILAS;
-		delete[] COLUM;
-
-	}
-
-
-	int get(int f, int c);
-
-	void set(int v, int f, int c);
-
-	CX operator()(int f, int c);
-
-
+    CSparseMatrix(int tr, int tc) {
+        assert(tr > 0 && tc > 0);
+        TAM_ROW = tr;
+        TAM_COLUM = tc;
+    }
+    T get(int r,int c) const {
+        validar(r,c);
+        for (auto i=contenedor.begin(); i!=contenedor.end(); i++) {
+            if (i->row==r && i->column==c) {
+            	return i->value;
+            }
+        }
+        return T{};
+    }
+    void set(T v,int r,int c) {
+        validar(r,c); auto i=find(r,c);
+        if (v == T{}) {
+            if (i != contenedor.end()) {
+                contenedor.erase(i);
+            }
+        }
+        else if (i != contenedor.end()) {
+        	i->value=v;
+        }
+        else {
+            auto p=contenedor.begin();
+            while (p!=contenedor.end() && (p->row<r || (p->row==r && p->column<c))) { p++; }
+            contenedor.insert(p,CNode(v,r,c));
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f,int col,CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r,int c) { return CX(r,c,this); }
 };
-
-
-bool MatrizV3::findF(CNode**& p, int f, int c) {
-	
-	p = FILAS + f;
-
-	while (*p && (*p)->columna < c) {
-		p = &((*p)->next);
-	}
-
-	return *p && (*p)->columna == c;
-
-}
-
-bool MatrizV3::findC(CNode**& p, int f, int c) {
-
-	p = COLUM + c;
-
-	while (*p && (*p)->fila < f) {
-		p = &((*p)->down);
-	}
-
-	return *p && (*p)->fila == f;
-
-}
-
-bool MatrizV3::ins(int v, int f, int c) {
-
-	CNode** pf;
-	CNode** pc;
-
-	if (!findF(pf, f, c) && !findC(pc, f, c)) {
-
-		CNode* nodo = new CNode(v, f, c);
-		nodo->next = *pf;
-		*pf = nodo; 
-
-		nodo->down = *pc;
-		*pc = nodo;
-
-		return true; 
-	}
-	else {
-		(*pf)->value = v;
-		return false;
-	}
-
-
-}
-
-bool MatrizV3::rem(int f, int c) {
-
-	CNode** pf;
-	CNode** pc;
-
-	if (findF(pf, f, c) && findC(pc, f, c)) {
-
-		CNode* tmpfc = *pf;
-
-		*pf = (*pf)->next;
-		*pc = (*pc)->down;
-
-		delete tmpfc;
-		
-		return true;
-
-	}
-	else {
-		return false;
-	}
-
-}
-
-
-int MatrizV3::get(int f, int c) {
-
-	assert(f >= 0 && c >= 0 && f < TAM_F && c < TAM_C);
-	CNode** pf;
-	if (findF(pf, f, c)) {
-		return (*pf)->value;
-	}
-	else {
-		return 0;
-	}
-
-}
-
-void MatrizV3::set(int v, int f, int c) {
-
-	assert(f >= 0 && c >= 0 && f < TAM_F && c < TAM_C);
-
-	if (v == 0) {
-		rem(f, c);
-	}
-	else {
-		ins(v, f, c); // el caso de insertar y setear un valor se resolve directamente en ins.
-	}
-
-
-}
-
-// LOGICA PARA LA MATRIZ.
-CX MatrizV3::operator()(int f, int c) {
-
-	return CX(this, f, c);
-
-}
-
-
-//LOGICA QUE ESTA DENTRO DE CX, AL RECIBIR LO QUE LO ANTERIOR LE DIO
-
-CX::operator int() {
-	return pm->get(fila, columna);
-}
-
-
-CX& CX::operator= (int v) {
-
-	pm->set(v, fila, columna);
-
-	return *this;
-}
-
-
-
-
-
-
-
-
-// aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-
-void check(const char* nombre, int obtenido, int esperado) {
-	cout << (obtenido == esperado ? "[OK]    " : "[FALLO] ")
-		<< nombre << " -> " << obtenido
-		<< " (esperado " << esperado << ")" << endl;
-}
-
-int main() {
-	MatrizV3 m(4, 4);
-
-	// 1. casilla vacía
-	check("vacia (1,3)", m(1, 3), 0);
-
-	// 2. set y get
-	m(1, 3) = 7;
-	check("guardar 7 en (1,3)", m(1, 3), 7);
-
-	// 3. sobrescribir
-	m(1, 3) = 8;
-	check("sobrescribir (1,3)", m(1, 3), 8);
-
-	// 4. varios nodos (fila 1 y columna 3)
-	m(1, 0) = 3;
-	m(1, 2) = 5;
-	m(0, 3) = 4;
-	m(2, 3) = 6;
-	check("(1,0)", m(1, 0), 3);
-	check("(1,2)", m(1, 2), 5);
-	check("(0,3)", m(0, 3), 4);
-	check("(2,3)", m(2, 3), 6);
-	check("(1,3) sigue", m(1, 3), 8);
-
-	// 5. borrar con 0
-	m(1, 3) = 0;
-	check("borrar (1,3)", m(1, 3), 0);
-
-	// 6. los vecinos no se rompieron
-	check("(1,0) intacto", m(1, 0), 3);
-	check("(1,2) intacto", m(1, 2), 5);
-	check("(0,3) intacto", m(0, 3), 4);
-	check("(2,3) intacto", m(2, 3), 6);
-
-	// 7. volver a insertar donde se borró
-	m(1, 3) = 9;
-	check("reinsertar (1,3)", m(1, 3), 9);
-
-
-
-	// 8. borrar una casilla que ya está vacía
-	m(2, 2) = 0;
-	check("borrar vacia (2,2)", m(2, 2), 0);
-	check("(1,3) intacto", m(1, 3), 9);
-
-
-	return 0;   // aquí corre tu destructor
-}
-
-
 */
 
-
-
-
-
-
-
-
-
-
+// ============================================================================
+// VERSION 8 - CONTENEDOR DEQUE
+// ============================================================================
 /*
-
-
-VERSION 2 A MANO DE LA MATRIZ ESPARTANA.
-
-
 #include <iostream>
+#include <cassert>
+#include <deque>
 using namespace std;
 
-class CNode {
-
-public:
-	int value;
-	int columna;
-	CNode* next;
-
-	CNode(int v, int c) {
-		value = v;
-		columna = c;
-		next = nullptr;
-	}
-};
-
-
-
-class MatrizV2 {
-
+template <class T>
+class CSparseMatrix {
 private:
-
-	int tamano;
-	CNode** FILAS;
-
-
-	bool find(CNode**& p, int f, int c);
-
-	CNode* ins(int v, int f, int c);
-
-	bool rem(int f, int c);
-
-
+    struct CNode {
+        T value; int row; int column;
+        CNode(T v,int r,int c) { value=v; row=r; column=c; }
+    };
+    deque<CNode> contenedor;
+    int TAM_ROW; int TAM_COLUM;
+    void validar(int r, int c) const {
+        assert(r >= 0 && r < TAM_ROW && c >= 0 && c < TAM_COLUM);
+    }
 public:
-
-	MatrizV2(int t) {
-
-		tamano = t;
-		FILAS = new CNode * [tamano];
-
-		for (CNode** tmp = FILAS; tmp < FILAS + tamano; tmp++) {
-			*tmp = nullptr;
-
-		}
-	}
-
-	~MatrizV2() {
-
-		for (CNode** tmp = FILAS; tmp < FILAS + tamano; tmp++) {
-
-			CNode* p = *tmp;
-			CNode* borrar = nullptr;
-
-			while (p != nullptr) {
-
-				borrar = p;
-
-				p = p->next;
-
-				delete borrar;
-
-			}
-
-		}
-
-		delete[]FILAS;
-	}
-
-
-	void set(int v, int f, int c);
-
-	int get(int f, int c);
-
-	int operator()(int f, int c);
-
-	void print();
-
-
+    CSparseMatrix(int tr, int tc) {
+        assert(tr > 0 && tc > 0);
+        TAM_ROW = tr;
+        TAM_COLUM = tc;
+    }
+    T get(int r,int c) const {
+        validar(r,c);
+        for (auto i=contenedor.begin(); i!=contenedor.end(); i++) {
+            if (i->row==r && i->column==c) {
+            	return i->value;
+            }
+        }
+        return T{};
+    }
+    void set(T v,int r,int c) {
+        validar(r,c);
+        auto i=contenedor.begin();
+        while (i!=contenedor.end() && (i->row<r || (i->row==r && i->column<c))) { i++; }
+        bool existe=(i!=contenedor.end() && i->row==r && i->column==c);
+        if (v == T{}) {
+            if (existe) {
+                contenedor.erase(i);
+            }
+        }
+        else if (existe) {
+        	i->value=v;
+        }
+        else {
+            contenedor.insert(i, CNode(v, r, c));
+        }
+    }
+    class CX {
+        int r; int c; CSparseMatrix<T>* pm;
+    public:
+        CX(int f,int col,CSparseMatrix<T>* p) { r=f; c=col; pm=p; }
+        operator T() const { return pm->get(r,c); }
+        CX& operator=(T v) { pm->set(v,r,c); return *this; }
+    };
+    CX operator()(int r,int c) { return CX(r,c,this); }
 };
-
-
-
-
-bool MatrizV2::find(CNode**& p, int f, int c) {
-
-	p = FILAS + f;
-
-	while (*p && ((*p)->columna < c) ) {
-		p = &((*p)->next);
-	}
-
-	return *p && ((*p)->columna == c);
-
-}
-
-
-CNode* MatrizV2::ins(int v, int f, int c) {
-
-	CNode** p;
-
-	if (!find(p, f, c)) {
-
-		CNode* nodo = new CNode(v, c);
-		nodo->next = *p;
-		*p = nodo;
-		return nodo;
-
-	}
-	else {
-		return *p;
-	}
-
-
-}
-
-
-bool MatrizV2::rem(int f, int c) {
-
-	CNode** p;
-
-	if (find(p, f, c)) {
-
-		CNode* tmp = *p;
-		*p = (*p)->next;
-
-		delete tmp;
-		return true;
-	}
-	else {
-		return false;
-	}
-
-}
-
-
-
-void MatrizV2::set(int v, int f, int c) {
-
-	if (f >= tamano || c >= tamano || f < 0 || c < 0) {
-		cout << "TAMANO INVALIDO" << endl;
-		return;
-	}
-
-	if (v == 0) {
-		rem(f, c);
-	}
-	else {
-
-		CNode* rmlpzar = ins(v, f, c); 
-
-		rmlpzar->value = v;
-
-	}
-}
-
-int MatrizV2::get(int f, int c) {
-
-	if (f >= tamano || c >= tamano || f < 0 || c < 0) {
-		cout << "TAMANO INVALIDO" << endl;
-		return -1;
-	}
-
-
-	CNode** p;
-
-	if (find(p, f, c)) {
-		return (*p)->value;
-	}
-	else {
-		return 0;
-	}
-
-}
-
-int MatrizV2::operator()(int f, int c) {
-
-	return get(f, c);
-
-}
-
-void MatrizV2::print() {
-
-	CNode** q = FILAS;
-	CNode* s = nullptr;
-
-	for (int i = 0; q < FILAS + tamano; q++, i++) {
-
-		cout << "FILA " << i << ": ";
-
-		s = *q;
-		if (s != nullptr) {
-
-			while (s != nullptr) {
-				cout << "(col " << s->columna << " = " << s->value << ")  ";
-				s = s->next;
-			}
-
-		}
-		else {
-			cout << "vacia";
-		}
-
-		cout << endl;
-	}
-	cout << endl;
-}
-
-int main() {
-
-	MatrizV2 m(4);
-
-	// TEST 1: 1000 ceros en matriz vacia
-	for (int i = 0; i < 1000; i++) {
-		m.set(0, i % 4, i % 4);
-	}
-	m.print();
-	// Las 4 filas: vacia
-
-
-	// TEST 2: insertar desordenado y pisar un valor
-	m.set(8, 0, 3);
-	m.set(5, 0, 1);
-	m.set(9, 0, 1);
-	m.print();
-	// FILA 0: (col 1 = 9)  (col 3 = 8)
-	// FILA 1: vacia
-	// FILA 2: vacia
-	// FILA 3: vacia
-
-
-	// TEST 3: get y operator()
-	cout << m.get(0, 1) << endl;   // 9
-	cout << m(0, 3) << endl;       // 8
-	cout << m(2, 2) << endl;       // 0
-	cout << m.get(0, 4) << endl;   // TAMANO INVALIDO y luego -1
-
-
-	// TEST 4: set fuera de rango
-	m.set(5, 4, 0);    // TAMANO INVALIDO
-	m.set(5, 0, -1);   // TAMANO INVALIDO
-	m.set(5, -1, 0);   // TAMANO INVALIDO
-	m.print();
-	// Igual que el TEST 2
-
-
-	// TEST 5: borrar con cero
-	m.set(0, 0, 1);
-	m.print();
-	// FILA 0: (col 3 = 8)
-	// Las demas: vacia
-
-
-	// TEST 6: fila llena, borrar medio, primero y ultimo
-	m.set(4, 2, 3);
-	m.set(2, 2, 1);
-	m.set(1, 2, 0);
-	m.set(3, 2, 2);
-	m.print();
-	// FILA 0: (col 3 = 8)
-	// FILA 2: (col 0 = 1)  (col 1 = 2)  (col 2 = 3)  (col 3 = 4)
-
-	m.set(0, 2, 1);
-	m.print();
-	// FILA 2: (col 0 = 1)  (col 2 = 3)  (col 3 = 4)
-
-	m.set(0, 2, 0);
-	m.print();
-	// FILA 2: (col 2 = 3)  (col 3 = 4)
-
-	m.set(0, 2, 3);
-	m.print();
-	// FILA 2: (col 2 = 3)
-
-
-	// TEST 7: borrar algo que no existe
-	m.set(0, 1, 1);
-	m.set(0, 3, 2);
-	m.print();
-	// Igual que el anterior
-
-	return 0;
-}
-
 */
 
-
-
-
-/*
-
-VERSION 1 - LE SIMPLE
-
-
-#include <iostream>
-using namespace std;
-
-struct Nodo {
-
-	int valor;
-	int fila;
-	int columna;
-
-	Nodo* next;
-
-	Nodo(int v, int f, int c) {
-		valor = v;
-		fila = f;
-		columna = c;
-		next = nullptr;
-	}
-
-};
-
-struct MatrizV1 {
-
-	Nodo* head;
-	int tamano;
-
-	MatrizV1(int t) {
-		tamano = t;
-		head = nullptr;
-	}
-
-	~MatrizV1() {
-
-		Nodo* p = head;
-		Nodo* tmp = nullptr;
-
-		while (p != nullptr) {
-			tmp = p;
-
-			p = p->next;
-
-			delete tmp;
-		}
-
-	}
-
-	bool find(Nodo**& p, int f, int c);
-	bool ins(int v, int f, int c);
-	bool rem(int f, int c);
-
-	void set(int v, int f, int c);
-
-	int get(int f, int c);
-
-
-	int operator()(int f, int c);
-
-
-	void print();
-};
-
-
-
-bool MatrizV1::find(Nodo**& p, int f, int c) {
-
-	while (*p &&  ((*p)->fila < f   ||  ((*p)->fila == f && (*p)->columna < c) ) ){
-		p = &((*p)->next);
-	}
-
-	return *p && ((*p)->fila == f && (*p)->columna == c);
-}
-
-
-
-bool MatrizV1::ins(int v, int f, int c) {
-
-	Nodo** p = &head;
-
-	if (!find(p, f, c)) {
-
-		Nodo* nuevo = new Nodo(v, f, c);
-
-		nuevo->next = *p;
-
-		*p = nuevo;
-
-		return true;
-
-	}
-	else {
-		return false;
-	}
-
-}
-
-bool MatrizV1::rem(int f, int c) {
-
-	Nodo** p = &head;
-
-	if (find(p, f, c)) {
-
-		Nodo* tmp = *p;
-
-		*p = (*p)->next;
-
-		delete tmp;
-
-		return true;
-
-	}
-	else {
-		return false;
-	}
-
-
-}
-
-int MatrizV1::get(int f, int c) {
-
-	if (!((f >= 0 && f < tamano) && (c >= 0 && c < tamano))) {
-		cout << "TAMANO FUERA DE MATRIZ" << endl;
-		return -1;
-	}
-
-	Nodo** p = &head;
-
-	if (find(p, f, c)) {
-		return (*p)->valor;
-	}
-	else {
-		return 0;
-	}
-
-
-}
-
-
-void MatrizV1::set(int v, int f, int c) {
-
-	if (!((f >= 0 && f < tamano) && (c >= 0 && c < tamano))) {
-		cout << "TAMANO FUERA DE MATRIZ" << endl;
-		return;
-	}
-
-	if (v == 0) { // si el v es cero, llamar a remover.
-		rem(f, c);
-	}
-	else {
-
-		if (!ins(v, f, c)) { // el ins se ejecuta si o si. asi que ya insertamos; si no se pudo. REEMPLAZAMOS.
-
-			Nodo** p = &head;
-			find(p, f, c);
-
-			(*p)->valor = v;
-
-		}
-
-	}
-
-}
-
-
-int MatrizV1::operator()(int f, int c) {
-
-	return get(f, c);
-
-}
-
-void MatrizV1::print() {
-
-	for (int i = 0; i < tamano; i++) {
-		for (int j = 0; j < tamano; j++) {
-			cout << get(i, j) << "\t";
-		}
-		cout << endl;
-	}
-
-}
-
-
+// ============================================================================
+// PRUEBAS GENERALES
+// ============================================================================
 int main() {
+    CSparseMatrix<int> m(4, 4);
 
-	MatrizV1 m(4);
+    cout << "=== MATRIZ INICIAL ===" << endl;
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            cout << m.get(r, c) << '\t';
+        }
+        cout << endl;
+    }
 
-	cout << "=== TEST 1: insertar ===" << endl;
-	m.set(5, 0, 3);
-	m.set(15, 1, 3);
-	m.set(28, 3, 2);
-	m.print();
-	cout << endl;
+    m(0, 3) = 4;
+    m(1, 0) = 7;
+    m(2, 1) = 2;
+    m(2, 2) = 6;
+    m(3, 3) = 9;
 
-	cout << "=== TEST 2: actualizar uno existente (1,3) -> 99 ===" << endl;
-	m.set(99, 1, 3);
-	cout << "m(1,3) = " << m(1, 3) << endl;
-	m.print();
-	cout << endl;
+    cout << "=== INSERTAR ===" << endl;
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            cout << m.get(r, c) << '\t';
+        }
+        cout << endl;
+    }
 
-	cout << "=== TEST 3: borrar con 0 en (3,2) ===" << endl;
-	m.set(0, 3, 2);
-	cout << "m(3,2) = " << m(3, 2) << endl;
-	m.print();
-	cout << endl;
+    cout << "get(2,2): " << m.get(2, 2) << endl;
+    cout << "operator()(1,0): " << m(1, 0) << endl;
+    cout << "coordenada vacia (0,0): " << m(0, 0) << endl;
 
-	cout << "=== TEST 4: posicion inexistente (2,2) ===" << endl;
-	cout << "m(2,2) = " << m(2, 2) << endl;
-	cout << endl;
+    m.set(5, 2, 2);
+    cout << "=== SOBRESCRIBIR (2,2) ===" << endl;
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            cout << m.get(r, c) << '\t';
+        }
+        cout << endl;
+    }
 
-	cout << "=== TEST 5: insertar en medio y al inicio (orden) ===" << endl;
-	m.set(7, 0, 0);
-	m.set(8, 0, 1);
-	m.set(3, 2, 1);
-	m.print();
-	cout << endl;
+    m(2, 2) = 0;
+    cout << "=== BORRAR CON CERO ===" << endl;
+    for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+            cout << m.get(r, c) << '\t';
+        }
+        cout << endl;
+    }
 
-	cout << "=== TEST 6: fuera de rango ===" << endl;
-	m.set(2, 4, 4);
-	m.set(2, -1, 0);
-	cout << "m(0,4) = " << m(0, 4) << endl;
-
-	return 0;
+    return 0;
 }
-
-
-*/
