@@ -562,3 +562,42 @@ int main() {
 
     return 0;
 }
+/*
+EXTRA:
+
+#include <iostream>
+#include <set>
+using namespace std;
+
+int main()
+{
+    set<int> s;
+
+    s.insert(30);
+    s.insert(10);
+    s.insert(20);
+    s.insert(10);                       // repetido: no se inserta
+
+    cout << "tamano: " << s.size() << endl;
+
+    cout << "recorrido (ya ordenado): ";
+    for (set<int>::iterator it = s.begin(); it != s.end(); it++)
+        cout << *it << " ";
+    cout << endl;
+
+    if (s.find(20) != s.end())
+        cout << "20 esta" << endl;
+
+    if (s.find(99) == s.end())
+        cout << "99 no esta" << endl;
+
+    s.erase(10);
+    cout << "despues de erase(10): ";
+    for (int x : s)
+        cout << x << " ";
+    cout << endl;
+
+    return 0;
+}
+
+*/

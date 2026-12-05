@@ -35,7 +35,7 @@ struct Greater {
 // ===================== HEAP CON VECTOR =====================
 
 template<class T, class O>
-struct HeapVector {
+struct CHeapVector {
 
 	vector<T> datos;
 
@@ -159,7 +159,7 @@ struct Nodo {
 };
 
 template <class T, class O>
-struct Heap {
+struct CHeap {
 
     Nodo<T>* heap;
 
@@ -167,12 +167,12 @@ struct Heap {
 
     O comparador;
 
-    Heap() {
+    CHeap() {
         heap = nullptr;
         ELEM = 0;
     }
 
-    ~Heap() {
+    ~CHeap() {
         destruir(heap);
     }
 
@@ -426,7 +426,7 @@ int main() {
 
     cout << "========== TEST 1: MIN HEAP ==========" << endl;
 
-    HeapVector<int, Less<int>> h1;
+    CHeapVector<int, Less<int>> h1;
 
     h1.push(70);
     h1.push(30);
@@ -441,7 +441,7 @@ int main() {
 
     cout << "\n========== TEST 2: MAX HEAP ==========" << endl;
 
-    HeapVector<int, Greater<int>> h2;
+    CHeapVector<int, Greater<int>> h2;
 
     h2.push(70);
     h2.push(30);
@@ -456,7 +456,7 @@ int main() {
 
     cout << "\n========== TEST 3: INSERCIONES DESORDENADAS ==========" << endl;
 
-    HeapVector<int, Greater<int>> h3;
+    CHeapVector<int, Greater<int>> h3;
 
     for (int x : {15, 90, 35, 10, 80, 45, 100, 5, 60}) {
         h3.push(x);
@@ -468,7 +468,7 @@ int main() {
 
     cout << "\n========== TEST 4: MULTIPLES POP (MAX HEAP) ==========" << endl;
 
-    HeapVector<int, Greater<int>> h4;
+    CHeapVector<int, Greater<int>> h4;
 
     for (int x : {90, 70, 80, 40, 60, 50, 75}) {
         h4.push(x);
@@ -488,7 +488,7 @@ int main() {
 
     cout << "\n========== TEST 5: MULTIPLES POP (MIN HEAP) ==========" << endl;
 
-    HeapVector<int, Less<int>> h5;
+    CHeapVector<int, Less<int>> h5;
 
     for (int x : {45, 10, 80, 5, 30, 60, 20}) {
         h5.push(x);
@@ -508,7 +508,7 @@ int main() {
 
     cout << "\n========== TEST 6: VALORES REPETIDOS ==========" << endl;
 
-    HeapVector<int, Greater<int>> h6;
+    CHeapVector<int, Greater<int>> h6;
 
     for (int x : {50, 20, 50, 80, 20, 80, 50}) {
         h6.push(x);
@@ -525,7 +525,7 @@ int main() {
 
     cout << "\n========== TEST 7: UN SOLO ELEMENTO ==========" << endl;
 
-    HeapVector<int, Less<int>> h7;
+    CHeapVector<int, Less<int>> h7;
 
     h7.push(42);
     h7.print();
@@ -541,7 +541,7 @@ int main() {
 
     cout << "\n========== TEST 8: HEAP VACIO ==========" << endl;
 
-    HeapVector<int, Greater<int>> h8;
+    CHeapVector<int, Greater<int>> h8;
 
     h8.top();
     h8.pop();
@@ -565,7 +565,7 @@ int main() {
 
 int main() {
 
-    Heap<int, Less<int>> heap_test;
+    CHeap<int, Less<int>> heap_test;
 
     heap_test.push(30);
     heap_test.push(20);

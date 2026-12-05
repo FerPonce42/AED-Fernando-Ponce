@@ -175,6 +175,7 @@ V3: un vector de listas enlazadas, vector<list<int>>. Eso sí cambia la estructu
 #include <string>
 #include <vector>
 #include <list>
+#include <cmath>
 using namespace std;
 
 struct FHashChar {
@@ -213,6 +214,42 @@ struct FHashCharMejorado {
 
 };
 
+struct FHashDJB2 {
+
+	int operator()(string s) {
+
+		unsigned int h = 5381;
+
+		for (int i = 0; i < s.length(); i++) {
+
+			h = h * 33 + (unsigned char)s[i];
+
+		}
+
+		return h;
+
+	}
+
+};
+
+struct FHashPoli31 {
+
+	int operator()(string s) {
+
+		unsigned int h = 0;
+
+		for (int i = 0; i < s.length(); i++) {
+
+			h = h * 31 + (unsigned char)s[i];
+
+		}
+
+		return h;
+
+	}
+
+};
+
 struct FHashInt {
 
 	int operator()(int x) {
@@ -235,7 +272,7 @@ public:
 
 	int hash(T x) {
 
-		int valor = tipo_funcion(x);
+		unsigned int valor = tipo_funcion(x);
 
 		int POS = valor % Z;
 
@@ -316,8 +353,13 @@ public:
 		int TOTAL_COLISIONES = 0;
 		int MAX_COLISIONES = 0;
 		int CASILLAS_VACIAS = 0;
+		double SUMA_CUAD = 0;
+		int TOTAL = 0;
 
 		for (int i = 0; i < Z; i++) {
+
+			TOTAL += estructura[i].size();
+			SUMA_CUAD += (double)estructura[i].size() * estructura[i].size();
 
 			if (estructura[i].empty()) {
 				CASILLAS_VACIAS++;
@@ -334,7 +376,12 @@ public:
 
 		}
 
-		cout << "Z=" << Z << " | " << nombre << " | colisiones=" << TOTAL_COLISIONES << " | max=" << MAX_COLISIONES << " | vacias=" << CASILLAS_VACIAS << endl;
+		// homogeneidad: desviacion estandar del tamano de cada casilla (0 = perfectamente pareja)
+		double media = (double)TOTAL / Z;
+		double varianza = SUMA_CUAD / Z - media * media;
+		double desv = sqrt(varianza < 0 ? 0 : varianza);
+
+		cout << "Z=" << Z << " | " << nombre << " | colisiones=" << TOTAL_COLISIONES << " | max=" << MAX_COLISIONES << " | vacias=" << CASILLAS_VACIAS << " | desv=" << desv << endl;
 	}
 
 };
@@ -427,6 +474,22 @@ int main() {
 	probar<FHashCharMejorado, 79>("FHashCharMejorado", estudiantes, n);
 	probar<FHashCharMejorado, 97>("FHashCharMejorado", estudiantes, n);
 	probar<FHashCharMejorado, 101>("FHashCharMejorado", estudiantes, n);
+
+	cout << endl;
+
+	probar<FHashDJB2, 67>("FHashDJB2", estudiantes, n);
+	probar<FHashDJB2, 71>("FHashDJB2", estudiantes, n);
+	probar<FHashDJB2, 79>("FHashDJB2", estudiantes, n);
+	probar<FHashDJB2, 97>("FHashDJB2", estudiantes, n);
+	probar<FHashDJB2, 101>("FHashDJB2", estudiantes, n);
+
+	cout << endl;
+
+	probar<FHashPoli31, 67>("FHashPoli31", estudiantes, n);
+	probar<FHashPoli31, 71>("FHashPoli31", estudiantes, n);
+	probar<FHashPoli31, 79>("FHashPoli31", estudiantes, n);
+	probar<FHashPoli31, 97>("FHashPoli31", estudiantes, n);
+	probar<FHashPoli31, 101>("FHashPoli31", estudiantes, n);
 
 	cout << endl;
 
