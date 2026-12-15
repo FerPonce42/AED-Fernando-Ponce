@@ -1,11 +1,11 @@
-#include <iostream>
-using namespace std;
-
 
 //FICHA 2
+
+
 //VECTOR CON PUNTEROS.
-
-
+/*
+#include <iostream>
+using namespace std;
 
 class XVector {
 
@@ -259,3 +259,317 @@ int main() {
 	cout << "BACK -> " << v.back() << endl;
 
 }
+*/
+
+
+
+
+
+//VECTOR CON INDICES.
+/*
+#include <iostream>
+using namespace std;
+// VECTOR CON INDICES
+
+class XVECTOR {
+
+private:
+	int TAM;
+	int TAM_LIMIT;
+	int ELEM;
+	int* VECTOR;
+
+public:
+
+	XVECTOR(int t) {
+		TAM = t;
+		TAM_LIMIT = 2;
+		ELEM = 0; 
+		VECTOR = new int[TAM];
+	}
+
+	~XVECTOR() {
+		delete[] VECTOR;
+	}
+
+	void expand() {
+		int* VECTOR_LONG = new int[TAM * 2];
+
+		for (int i = 0; i < ELEM;i++) {
+			VECTOR_LONG[i] = VECTOR[i];
+		}
+
+		int* TMP = VECTOR;
+		VECTOR = VECTOR_LONG;
+
+		delete[] TMP;
+
+		TAM *= 2;
+	}
+
+	void colapse() {
+
+		int* VECTOR_SHORT = new int[TAM / 2];
+
+		for (int i = 0; i < ELEM; i++) {
+			VECTOR_SHORT[i] = VECTOR[i]; // manda error (no deberia)
+		}
+
+		int* TMP = VECTOR;
+		VECTOR = VECTOR_SHORT;
+
+		delete[] TMP;
+
+		TAM /= 2;
+	}
+
+	void pop_back() {
+
+		if (ELEM == 0) {
+			cout << "Hay cero elementos! no puedo POP_BACK" << endl;
+			return;
+		}
+
+		if (TAM >= TAM_LIMIT && ELEM == (TAM / 4)) {
+			colapse();
+		}
+
+		ELEM--;
+	}
+
+	void pop_front() {
+
+		if (ELEM == 0) {
+			cout << "Hay cero elementos! no puedo POP_FRONT" << endl;
+			return;
+		}
+
+		if (TAM >= TAM_LIMIT && ELEM == (TAM / 4)) {
+			colapse();
+		}
+
+		int inicio = 0; int fin = ELEM - 1;
+
+		while (inicio < fin) {
+			VECTOR[inicio] = VECTOR[inicio + 1];
+			inicio++;
+		}
+
+		ELEM--;
+	}
+
+	void push_back(int data) {
+
+		if (ELEM == TAM) {
+			expand();
+		}
+
+		VECTOR[ELEM] = data;
+
+		ELEM++;
+
+	}
+
+	void push_front(int data) {
+		
+		if (ELEM == 0) {
+			VECTOR[ELEM] = data;
+		}
+
+		if (ELEM == TAM) {
+			expand();
+		}
+
+		int inicio = 0; int fin = ELEM - 1;
+
+		while (inicio <= fin) {
+			VECTOR[fin + 1] = VECTOR[fin];
+			fin--;
+		}
+
+		VECTOR[inicio] = data;
+
+		ELEM++;
+	}
+
+	int& operator[] (int i) {
+
+		static int error = -1;
+
+		if (i >= 0 && i < ELEM) {
+			return VECTOR[i];
+		}
+		else {
+			return error;
+		}
+	}
+
+	int& front() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return VECTOR[0];
+		}
+		else {
+			return error;
+		}
+		
+	}
+
+	int& back() {
+
+		static int error = -1;
+		if (ELEM > 0) {
+			return VECTOR[ELEM - 1];
+		}
+		else {
+			return error;
+		}
+		
+	}
+
+	void print() {
+
+		cout << "TAM = " << TAM << "  ---"<<"  ELEM = "<< ELEM << endl;
+		cout << "[ ";
+		for (int i = 0; i < TAM; i++) {
+
+			if (i < ELEM) {
+				cout << VECTOR[i] << " ";
+			}
+			else {
+				cout <<" -";
+			}
+		}
+		cout << " ]"<<endl;
+		cout << "-------------------------------------------"<< endl;
+
+	}
+
+};
+
+
+
+int main() {
+
+	cout << "===== push_back =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 1, contenido: 1" << endl;
+		v.push_back(1); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 2, contenido: 1 2" << endl;
+		v.push_back(2); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: TAM = 4, ELEM = 3, contenido: 1 2 3" << endl;
+		v.push_back(3); v.print();
+	}
+
+	cout << "===== push_front =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 1, contenido: 1" << endl;
+		v.push_front(1); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 2, contenido: 2 1" << endl;
+		v.push_front(2); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: TAM = 4, ELEM = 3, contenido: 3 1 2" << endl;
+		v.push_front(3); v.print();
+	}
+
+	cout << "===== pop_back =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: aviso de cero elementos, TAM = 2, ELEM = 0, sin contenido" << endl;
+		v.pop_back(); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 0, sin contenido" << endl;
+		v.pop_back(); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 1, contenido: 1" << endl;
+		v.pop_back(); v.print();
+	}
+
+	cout << "===== pop_front =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: aviso de cero elementos, TAM = 2, ELEM = 0, sin contenido" << endl;
+		v.pop_front(); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 0, sin contenido" << endl;
+		v.pop_front(); v.print();
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: TAM = 2, ELEM = 1, contenido: 2" << endl;
+		v.pop_front(); v.print();
+	}
+
+	cout << "===== operator[] =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: v[0] = -1" << endl;
+		cout << "Resultado: v[0] = " << v[0] << endl;
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: v[0] = 1   v[1] = -1" << endl;
+		cout << "Resultado: v[0] = " << v[0] << "   v[1] = " << v[1] << endl;
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: v[0] = 1   v[1] = 2   v[2] = -1" << endl;
+		cout << "Resultado: v[0] = " << v[0] << "   v[1] = " << v[1] << "   v[2] = " << v[2] << endl;
+	}
+
+	cout << "===== front =====" << endl;
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: front = -1" << endl;
+		cout << "Resultado: front = " << v.front() << endl;
+	}
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: front = 1" << endl;
+		cout << "Resultado: front = " << v.front() << endl;
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: front = 1" << endl;
+		cout << "Resultado: front = " << v.front() << endl;
+	}
+
+	cout << "===== back =====" << endl;
+	{
+		XVECTOR v(2); v.push_back(1); cout << "-- 1 elemento" << endl;
+		cout << "Esperado: back = 1" << endl;
+		cout << "Resultado: back = " << v.back() << endl;
+	}
+	{
+		XVECTOR v(2); v.push_back(1); v.push_back(2); cout << "-- lleno" << endl;
+		cout << "Esperado: back = 2" << endl;
+		cout << "Resultado: back = " << v.back() << endl;
+	}
+	{
+		XVECTOR v(2); cout << "-- vacio" << endl;
+		cout << "Esperado: back = -1" << endl;
+		cout << "Resultado: back = " << v.back() << endl;
+	}
+
+	return 0;
+}
+*/
