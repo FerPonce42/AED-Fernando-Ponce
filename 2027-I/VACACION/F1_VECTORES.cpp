@@ -80,7 +80,7 @@ public:
 		if (p == fin) {
 			expand();
 			cout << "EXPAND! BACK" << endl;
-            p = VECTOR + ELEM;
+			p = VECTOR + ELEM;
 		}
 
 		*p = v;
@@ -150,7 +150,7 @@ public:
 
 		if (TAM > TAM_LIMIT && ELEM == (TAM / 4)) {
 			colapse();
-			cout << "COLAPSE! - FRONT "<< endl;
+			cout << "COLAPSE! - FRONT " << endl;
 		}
 
 	}
@@ -168,6 +168,30 @@ public:
 		}
 	}
 
+	int& front() {
+		static int error = -1;
+
+		if (ELEM == 0) {
+			cout << "NO HAY ELEMENTOS" << endl;
+			return error;
+		}
+		else {
+			return *VECTOR;
+		}
+	}
+
+	int& back() {
+		static int error = -1;
+
+		if (ELEM == 0) {
+			cout << "NO HAY ELEMENTOS" << endl;
+			return error;
+		}
+		else {
+			return *(VECTOR + ELEM - 1);
+		}
+	}
+
 
 	void print() {
 		int* p = VECTOR;
@@ -175,7 +199,7 @@ public:
 		cout << "TAM = " << TAM << endl;
 		cout << "[ ";
 		for (int i = 0; i < TAM; i++) {
-			
+
 			if (i < ELEM) {
 				cout << *p << " ";
 			}
@@ -196,7 +220,7 @@ int main() {
 
 	XVector v(4);
 	int acumposi = 0;
-	for ( int i = 0; i < 17; i++) {
+	for (int i = 0; i < 17; i++) {
 		acumposi += 10;
 		v.push_back(acumposi);
 		v.print();
@@ -210,8 +234,9 @@ int main() {
 		v.print();
 
 	}
+	cout << "FRONT -> " << v.front() << endl;
+	cout << "BACK -> " << v.back() << endl;
 
-	
 
 	for (int i = 0; i < 17; i++) {
 
@@ -227,6 +252,10 @@ int main() {
 
 	}
 
-	int pos = v[2];
+	v[1] = 1000;
+	v.print();
+
+	cout << "FRONT -> " << v.front() << endl;
+	cout << "BACK -> " << v.back() << endl;
 
 }
