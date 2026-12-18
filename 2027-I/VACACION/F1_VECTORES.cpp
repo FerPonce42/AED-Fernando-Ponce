@@ -573,3 +573,264 @@ int main() {
 	return 0;
 }
 */
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+
+// Vector circular (inicio + tamaño + módulo): push_front y pop_front en O(1) y todo lo demas.
+// claor que... expand y colpse no son O(1)
+
+#include <iostream>
+using namespace std;
+
+class XVECTORCIRULAR {
+
+private:
+	int TAM;
+	int TAM_LIMIT;
+	int ELEM;
+	int inicio;
+	int* VECTOR;
+public:
+
+	XVECTORCIRULAR(int t) {
+		TAM = t;
+		TAM_LIMIT = 4;
+		ELEM = 0;
+		inicio = 0;
+		VECTOR = new int[TAM];
+	}
+
+	~XVECTORCIRULAR() {
+		delete[] VECTOR;
+	}
+
+
+	void expand() {
+
+		int* VECTOR_LONG = new int[TAM * 2];
+
+		for (int i = 0; i < ELEM; i++) {
+			VECTOR_LONG[i] = VECTOR[(inicio + i) % TAM];
+		}
+
+		int* TMP = VECTOR;
+		VECTOR = VECTOR_LONG;
+
+		delete[] TMP;
+
+		TAM *= 2;
+		inicio = 0;
+	}
+
+	void colapse() {
+
+		int* VECTOR_SHORT = new int[TAM / 2];
+
+		for (int i = 0; i < ELEM; i++) {
+			VECTOR_SHORT[i] = VECTOR[(inicio + i) % TAM];
+		}
+
+		int* TMP = VECTOR;
+		VECTOR = VECTOR_SHORT;
+
+		delete[] TMP;
+
+		TAM /= 2;
+		inicio = 0;
+	}
+
+
+	void push_front(int data) {
+
+		if (ELEM == TAM) {
+			cout << "Expand! front" << endl;
+			expand();
+		}
+
+		inicio = (inicio + (TAM - 1)) % TAM;
+
+		VECTOR[inicio] = data;
+
+		ELEM++;
+
+	}
+
+	void push_back(int data) {
+
+		if (ELEM == TAM) {
+			cout << "Expand! back" << endl;
+			expand();
+		}
+
+		int back = (inicio + ELEM) % TAM;
+
+		VECTOR[back] = data;
+
+		ELEM++;
+	}
+
+	void pop_front() {
+
+		if (ELEM == 0) {
+			cout << "0 ELEMENTOS - IMPOSIBLE RETIRAR" << endl;
+			return;
+		}
+
+		inicio = (inicio + 1) % TAM;
+		ELEM--;
+
+		if (TAM / 2 >= TAM_LIMIT && ELEM == TAM / 4) {
+			cout << "Colapse! front" << endl;
+			colapse();
+		}
+	}
+
+	void pop_back() {
+
+		if (ELEM == 0) {
+			cout << "0 ELEMENTOS - IMPOSIBLE RETIRAR" << endl;
+			return;
+		}
+
+		ELEM--;
+
+		if (TAM / 2 >= TAM_LIMIT && ELEM == TAM / 4) {
+			cout << "Colapse! back" << endl;
+			colapse();
+		}
+	}
+
+	void print() {
+		int inicio_guia = inicio;
+
+		if (ELEM == 0) {
+			cout << "[ vacio ]" << endl;
+			return;
+		}
+		cout << "[ ";
+		for (int i = 0; i < TAM; i++) {
+			if (i < ELEM) {
+				cout << VECTOR[(inicio_guia + i) % TAM] << " ";
+			}
+			else {
+				cout << "- ";
+			}
+		}
+		cout << "]";
+		cout << endl;
+	}
+
+
+	int& operator[](int i) {
+
+		static int error = -1;
+		int inicio_casilla = inicio;
+		if (i >= 0 && i < ELEM) {
+			return VECTOR[(inicio_casilla + i) % TAM];
+		}
+		else {
+			cout << "Indice fuera de rango" << endl;
+			return error;
+		}
+	}
+
+	int& front() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return VECTOR[inicio];
+		}
+		else {
+			cout << "CERO elementos que mostrar" << endl;
+			return error;
+		}
+
+	}
+
+	int& back() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return VECTOR[(inicio + (ELEM - 1)) % TAM];
+		}
+		else {
+			cout << "CERO elementos que mostrar" << endl;
+			return error;
+		}
+
+	}
+
+};
+
+
+
+int main() {
+	cout << "--- Expand por push_back con la fila dando la vuelta ---" << endl;
+	XVECTORCIRULAR a(4);
+	a.push_front(1);
+	a.push_front(2);
+	a.push_back(3);
+	a.push_back(4);
+	a.print();
+	a.push_back(5);
+	a.print();
+
+	cout << "--- Expand por push_front con la fila dando la vuelta ---" << endl;
+	XVECTORCIRULAR b(4);
+	b.push_back(1);
+	b.push_back(2);
+	b.push_front(3);
+	b.push_front(4);
+	b.print();
+	b.push_front(5);
+	b.print();
+
+	cout << "--- Colapse por pop_front ---" << endl;
+	XVECTORCIRULAR c(4);
+	for (int i = 1; i <= 8; i++) {
+		c.push_back(i);
+	}
+	c.print();
+	for (int i = 0; i < 6; i++) {
+		c.pop_front();
+		c.print();
+	}
+	c.push_front(100);
+	c.push_back(200);
+	c.print();
+
+	cout << "--- Colapse por pop_back ---" << endl;
+	XVECTORCIRULAR d(4);
+	for (int i = 1; i <= 8; i++) {
+		d.push_front(i);
+	}
+	d.print();
+	for (int i = 0; i < 6; i++) {
+		d.pop_back();
+		d.print();
+	}
+	d.push_front(100);
+	d.push_back(200);
+	d.print();
+
+	cout << "--- Piso ---" << endl;
+	XVECTORCIRULAR e(4);
+	e.push_back(1);
+	e.push_back(2);
+	e.pop_front();
+	e.print();
+
+	return 0;
+}
+
+
+*/
