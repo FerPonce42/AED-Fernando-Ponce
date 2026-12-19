@@ -1,6 +1,5 @@
-
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 //FICHA 2
-
 
 //VECTOR CON PUNTEROS.
 /*
@@ -262,7 +261,7 @@ int main() {
 */
 
 
-
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
 
 //VECTOR CON INDICES.
@@ -578,7 +577,7 @@ int main() {
 
 
 
-
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
 
 
@@ -834,3 +833,169 @@ int main() {
 
 
 */
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+/*
+
+// STACK O(1) papu
+
+#include <iostream>
+using namespace std;
+
+class STACK {
+
+private:
+
+	int TAM;
+	int ELEM;
+	int* PILA;
+
+	void expand() {
+		int* PILA_LONG = new int[TAM * 2];
+
+		for (int i = 0; i < ELEM; i++) {
+			PILA_LONG[i] = PILA[i];
+		}
+
+		int* TMP = PILA;
+		PILA = PILA_LONG;
+
+		delete[] TMP;
+
+		TAM *= 2;
+	}
+
+public:
+
+	STACK() {
+		TAM = 5;
+		ELEM = 0;
+		PILA = new int[TAM];
+	}
+
+	~STACK() {
+		delete[] PILA;
+	}
+
+	void push(int data) {
+
+		if (ELEM == TAM) {
+			expand();
+			cout << "expand!" << endl;
+		}
+
+		PILA[ELEM] = data;
+		ELEM++;
+	}
+
+	void pop() {
+		if (ELEM == 0) {
+			cout << "No hay elementos en la pila para POP" << endl;
+			return; 
+		}
+		ELEM--;
+	}
+
+	int& top() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return PILA[ELEM - 1];
+		}
+		else {
+			cout << "No hay elementos en la pila" << endl;
+			return error;
+		}
+	}
+
+	int size() {
+		return ELEM;
+	}
+
+	bool empty() {
+		if (ELEM == 0) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+
+
+
+	void print() {
+
+		cout << "[ ";
+
+		for (int i = 0; i < TAM; i++) {
+
+			if (i < ELEM) {
+				cout << PILA[i] << " ";
+			}
+			else {
+				cout << "- ";
+			}
+
+		}
+		cout << "] " << endl;
+
+	}
+};
+
+
+
+int main() {
+	cout << "--- Test 1: llenar y expand ---" << endl;
+	STACK a;
+	for (int i = 1; i <= 5; i++) {
+		a.push(i);
+	}
+	a.print();
+	a.push(6);
+	a.print();
+	cout << "top: " << a.top() << "  size: " << a.size() << "  empty: " << a.empty() << endl;
+
+	cout << "--- Test 2: vaciar y pasarse ---" << endl;
+	for (int i = 0; i < 6; i++) {
+		a.pop();
+	}
+	cout << "size: " << a.size() << "  empty: " << a.empty() << endl;
+	a.pop();
+	cout << "top: " << a.top() << endl;
+
+	cout << "--- Test 3: reutilizar despues de vaciar ---" << endl;
+	a.push(7);
+	a.push(8);
+	a.print();
+	cout << "top: " << a.top() << "  size: " << a.size() << endl;
+
+	cout << "--- Test 4: muchos elementos ---" << endl;
+	STACK b;
+	for (int i = 0; i < 100; i++) {
+		b.push(i);
+	}
+	for (int i = 0; i < 50; i++) {
+		b.pop();
+	}
+	cout << "top: " << b.top() << "  size: " << b.size() << endl;
+
+	return 0;
+}
+
+*/
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
