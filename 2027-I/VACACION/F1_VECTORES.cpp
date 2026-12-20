@@ -998,4 +998,190 @@ int main() {
 
 
 
+/*
 
+// COLA o QUEUE en tiempo O(1).
+
+#include <iostream>
+using namespace std;
+
+class QUEUE {
+
+private:
+	int TAM;
+	int ELEM;
+	int inicio;
+	int* COLA;
+
+	void expand() {
+		int* COLA_LONG = new int[TAM * 2];
+
+		for (int i = 0; i < ELEM; i++) {
+			COLA_LONG[i] = COLA[(inicio + i) % TAM];
+		}
+
+		int* TMP = COLA;
+		COLA = COLA_LONG;
+		delete[] TMP;
+
+		TAM *= 2;
+		inicio = 0;
+	}
+
+
+public:
+
+
+	QUEUE() {
+		TAM = 4;
+		ELEM = 0;
+		inicio = 0;
+		COLA = new int[TAM];
+	}
+
+	~QUEUE() {
+		delete[] COLA;
+	}
+
+	void push(int data) {
+		if (TAM == ELEM) {
+			expand();
+		}
+
+		int back = (inicio + ELEM) % TAM;
+
+		COLA[back] = data;
+
+		ELEM++;
+	}
+
+	void pop() {
+		if (ELEM == 0) {
+			return;
+		}
+
+		inicio = (inicio + 1) % TAM;
+		ELEM--;
+	}
+
+
+	int& front() {
+		static int no_datos = -1;
+		if (ELEM > 0) {
+			return COLA[inicio];
+		}
+		else {
+			return no_datos;
+		}
+	}
+
+	int& back() {
+		static int no_datos = -1;
+		if (ELEM > 0) {
+			return COLA[(inicio + (ELEM - 1)) % TAM];
+		}
+		else {
+			return no_datos;
+		}
+	}
+
+	int size() {
+		return ELEM;
+	}
+
+	bool empty() {
+		if (ELEM == 0) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+
+
+	void print() {
+		cout << "[ ";
+		for (int i = 0; i < TAM; i++) {
+
+			if (i < ELEM) {
+				cout << COLA[(inicio + i) % TAM]<<" ";
+			}
+			else {
+				cout << "- ";
+			}
+		}
+		cout << "]" << endl;
+	}
+};
+
+
+int main() {
+	std::cout << "--- Test 1 ---\n";
+	{
+		QUEUE q;
+		q.push(10);
+		std::cout << "empty: " << q.empty() << "  size: " << q.size()
+			<< "  front: " << q.front() << "  back: " << q.back() << "\n";
+	}
+
+	std::cout << "--- Test 2 ---\n";
+	{
+		QUEUE q;
+		q.push(1);
+		q.push(2);
+		q.push(3);
+		std::cout << "size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+		q.pop();
+		std::cout << "pop -> size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+		q.pop();
+		std::cout << "pop -> size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+	}
+
+	std::cout << "--- Test 3 ---\n";
+	{
+		QUEUE q;
+		for (int i = 0; i < 10; i++) q.push(i);
+		std::cout << "size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+		int sum = 0;
+		bool fifo = true;
+		for (int i = 0; i < 10; i++) {
+			if (q.front() != i) fifo = false;
+			sum += q.front();
+			q.pop();
+		}
+		std::cout << "fifo: " << fifo << "  sum: " << sum
+			<< "  empty: " << q.empty() << "\n";
+	}
+
+	std::cout << "--- Test 4 ---\n";
+	{
+		QUEUE q;
+		q.push(5);
+		q.pop();
+		std::cout << "empty: " << q.empty() << "  size: " << q.size() << "\n";
+		q.push(7);
+		q.push(8);
+		std::cout << "size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+	}
+
+	std::cout << "--- Test 5 ---\n";
+	{
+		QUEUE q;
+		for (int i = 0; i < 50; i++) {
+			q.push(i);
+			q.push(i + 100);
+			q.pop();
+		}
+		std::cout << "size: " << q.size() << "  front: " << q.front()
+			<< "  back: " << q.back() << "\n";
+	}
+
+	return 0;
+}
+
+*/
