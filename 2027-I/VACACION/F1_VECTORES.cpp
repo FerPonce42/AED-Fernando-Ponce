@@ -1185,3 +1185,229 @@ int main() {
 }
 
 */
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+/*
+
+#include <iostream>
+using namespace std;
+
+
+//Preg xqueue 2026-1
+//- Considere el programa de base preg_xqueue.cpp, que contiene una clase XQueue
+// (cola/queue FIFO de enteros) con sus métodos vacíos.
+//- Se pide implementar el constructor, el destructor y los métodos push, pop, front,
+//  back, size y empty, de tal manera que la función main funcione correctamente.
+//- No se puede usar contenedores de std (vector, list, deque, queue, etc.).
+//- Todas las operaciones deben ser O(1).
+//- La función main no debe ser modificada.
+
+
+class XQueue
+{
+public:
+    XQueue()
+    {
+        TAM = 20;
+        ELEM = 0;
+        inicio = 0;
+        COLA = new int[TAM];
+    }
+
+    ~XQueue()
+    {
+        delete[] COLA;
+    }
+
+    // Inserta un valor al final de la cola.
+    void push(int value)
+    {
+
+        if (ELEM == TAM) {
+            expand();
+        }
+
+        int back = (inicio + ELEM) % TAM;
+
+        COLA[back] = value;
+
+        ELEM++;
+
+    }
+
+    // Elimina el elemento que está al frente de la cola.
+    void pop()
+    {
+        if (ELEM == 0) {
+            //cout << "SIN ELEMENTOS" << endl;
+            return;
+        }
+
+        inicio = (inicio + 1) % TAM;
+
+        ELEM--;
+
+    }
+
+    // Retorna el elemento que está al frente de la cola.
+    int front()
+    {
+        if (ELEM > 0) {
+            return COLA[inicio];
+        }
+        else {
+            return 0;
+        }
+    }
+
+    // Retorna el elemento que está al final de la cola.
+    int back()
+    {
+        if (ELEM > 0) {
+            return COLA[(inicio + (ELEM - 1)) % TAM];
+        }
+        else {
+            return 0;
+        }
+    }
+
+    // Retorna la cantidad de elementos de la cola.
+    int size()
+    {
+        return ELEM;
+    }
+
+    // Retorna true si la cola no tiene elementos.
+    bool empty()
+    {
+        if (ELEM == 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+        
+    }
+
+private:
+    // declaracion de datos de la cola aqui
+
+    int TAM;
+    int ELEM;
+    int inicio;
+    int* COLA;
+
+    //extra de fernando por si, el tam inicial no da.
+
+    void expand() {
+        int* COLA_LONG = new int[TAM * 2];
+        for (int i = 0; i < ELEM; i++) {
+            COLA_LONG[i] = COLA[(inicio + i) % TAM];
+        }
+        int* TMP = COLA;
+        COLA = COLA_LONG;
+        delete[] TMP;
+
+        TAM *= 2;
+        inicio = 0;
+    }
+
+};
+
+int main() {
+    // Test 1: un elemento
+    std::cout << "--- Test 1 ---\n";
+    {
+        XQueue q;
+        q.push(10);
+        std::cout << "empty: " << q.empty() << "  size: " << q.size()
+            << "  front: " << q.front() << "  back: " << q.back() << "\n";
+        // esperado: empty: 0  size: 1  front: 10  back: 10
+    }
+
+    // Test 2: tres elementos y dos pop
+    std::cout << "--- Test 2 ---\n";
+    {
+        XQueue q;
+        q.push(1);
+        q.push(2);
+        q.push(3);
+        std::cout << "size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        q.pop();
+        std::cout << "pop -> size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        q.pop();
+        std::cout << "pop -> size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        // esperado: size: 3  front: 1  back: 3
+        //           pop -> size: 2  front: 2  back: 3
+        //           pop -> size: 1  front: 3  back: 3
+    }
+
+    // Test 3: 10 elementos, se retiran en orden FIFO
+    std::cout << "--- Test 3 ---\n";
+    {
+        XQueue q;
+        for (int i = 0; i < 10; i++) q.push(i);
+        std::cout << "size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        int sum = 0;
+        bool fifo = true;
+        for (int i = 0; i < 10; i++) {
+            if (q.front() != i) fifo = false;
+            sum += q.front();
+            q.pop();
+        }
+        std::cout << "fifo: " << fifo << "  sum: " << sum
+            << "  empty: " << q.empty() << "\n";
+        // esperado: size: 10  front: 0  back: 9
+        //           fifo: 1  sum: 45  empty: 1
+    }
+
+    // Test 4: reutilizar la cola despues de vaciarla
+    std::cout << "--- Test 4 ---\n";
+    {
+        XQueue q;
+        q.push(5);
+        q.pop();
+        std::cout << "empty: " << q.empty() << "  size: " << q.size() << "\n";
+        q.push(7);
+        q.push(8);
+        std::cout << "size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        // esperado: empty: 1  size: 0
+        //           size: 2  front: 7  back: 8
+    }
+
+    // Test 5: push y pop intercalados (dos push por cada pop)
+    std::cout << "--- Test 5 ---\n";
+    {
+        XQueue q;
+        for (int i = 0; i < 50; i++) {
+            q.push(i);
+            q.push(i + 100);
+            q.pop();
+        }
+        std::cout << "size: " << q.size() << "  front: " << q.front()
+            << "  back: " << q.back() << "\n";
+        // esperado: size: 50  front: 25  back: 149
+    }
+
+    return 0;
+}
+
+*/
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+// FICHA 2 VECTORES TERMINADA...

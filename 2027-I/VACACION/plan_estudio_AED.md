@@ -45,7 +45,7 @@ Cada ficha tiene 4 partes: ANTES DE EMPEZAR (un concepto chico, en papel), BASE 
 
 ## 3. Fichas
 
-### Ficha 1 · Vector (CVector / XVector)
+### Ficha 1 · Vector (CVector / XVector)  ✅ CERRADA
 
 ```
   size=3  cap=4
@@ -55,40 +55,40 @@ Cada ficha tiene 4 partes: ANTES DE EMPEZAR (un concepto chico, en papel), BASE 
 COSTOS (ya razonados)
 
 ```
- push_back O(1)+E · push_front O(n) · pop_back O(1)+C · pop_front O(n) · [] O(1)
+ vector normal:   push_back O(1)+E · push_front O(n) · pop_back O(1)+C · pop_front O(n) · [] O(1)
+ vector circular: push_back O(1)+E · push_front O(1)+E · pop_back O(1)+C · pop_front O(1)+C · [] O(1)
  E = expand   C = collapse
 ```
 
 ANTES DE EMPEZAR (papel, 10 a 15 min, sin compilar)
 
-- [ ] Dibuja [10|20|30|__] con size=3 y cap=4
-- [ ] Simula un push_back cuando size == cap: ¿dónde queda `data` antes y después?
-- [ ] ¿Qué pasa con un puntero que apuntaba al arreglo viejo?
+- [x] Dibuja [10|20|30|__] con size=3 y cap=4
+- [x] Simula un push_back cuando size == cap: ¿dónde queda `data` antes y después?
+- [x] ¿Qué pasa con un puntero que apuntaba al arreglo viejo?
 
 BASE
 
-- [ ] push_back, pop_back, push_front, pop_front
-- [ ] operator[], back, front
-- [ ] Expand (duplicar) y collapse (reducir)
-- [ ] Constructor, destructor, new/delete[]
+- [x] push_back, pop_back, push_front, pop_front
+- [x] operator[], back, front
+- [x] Expand (duplicar) y collapse (reducir)
+- [x] Constructor, destructor, new/delete[]
 
 IMPLEMENTA CON UN ARREGLO
 
-- [ ] Vector circular (inicio + tamaño + módulo): push_front y pop_front en O(1)
-- [ ] Pila: push, pop, top en O(1)
-- [ ] Cola circular: push y pop en O(1)
+- [x] Vector circular (inicio + tamaño + módulo): push_front y pop_front en O(1)
+- [x] Pila: push, pop, top en O(1)
+- [x] Cola circular: push y pop en O(1)
 
-LAS 3 FORMAS DE SEÑALAR UNA POSICIÓN (implementa tu vector de cada forma)
+LAS 2 FORMAS DE SEÑALAR UNA POSICIÓN (iteradores descartados)
 
-- [ ] Con índices: guardas números (inicio, tamaño); no se invalidan en el expand
-- [ ] Con punteros: guardas direcciones; tras el expand hay que reasignarlos al arreglo nuevo
-- [ ] Con iteradores: un objeto que envuelve el puntero (begin, end, *it, ++it); se reasigna igual que el puntero tras el expand
-- [ ] Comparar las tres: ¿dónde tuviste que avisar tras el expand y dónde no?
+- [x] Con índices: guardas números (inicio, tamaño); no se invalidan en el expand
+- [x] Con punteros: guardas direcciones; tras el expand hay que reasignarlos al arreglo nuevo
+- [x] Comparar las dos: VECTOR se reasigna en ambas; con punteros también hay que recalcular inicio/final, con índices no
 
 BOSS
 
-- [ ] 26-I pila en tiempo constante (2 puntos)
-- [ ] Lo mismo con una cola. Leer el enunciado dos veces: ¿pila o cola?
+- [x] 26-I preg_xqueue: cola FIFO en O(1), sin std (hecho en frío, 8 min, pasó los 5 tests)
+- [x] Pila en tiempo constante
 
 ### Ficha 2 · ForwardList (CForwardList)
 
