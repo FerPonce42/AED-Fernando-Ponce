@@ -249,3 +249,140 @@ int main() {
 
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+/*
+
+// Pila: push, pop, top en O(1)
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class StackFL {
+private:
+	Node* head;
+public:
+	StackFL() {
+		head = nullptr;
+	}
+	~StackFL() {
+		Node* tmp = nullptr;
+		Node* p = head;
+		while (p != nullptr) {
+			tmp = p;
+			p = p->next;
+			delete tmp;
+		}
+	}
+
+	void push(int data) {
+		Node* nodo = new Node(data);
+		nodo->next = head;
+		head = nodo;
+	}
+
+	void pop() {
+		if (head != nullptr) {
+			Node* tmp = head;
+			head = head->next;
+			delete tmp;
+		}
+		else {
+			return;
+		}
+	}
+
+	int& top() {
+		static int no_datos = -1;
+		if (head != nullptr) {
+			return head->data;
+		}
+		else {
+			return no_datos;
+		}
+	}
+
+	void print() {
+		Node* p = head;
+
+		while (p != nullptr) {
+			cout << p->data << "  ";
+			p = p->next;
+		}
+		cout << endl;
+		cout <<"---------------------------------" << endl;
+	}
+};
+
+
+int main() {
+	StackFL s;
+
+	cout << "1) VACIA" << endl;
+	s.print();
+	cout << "top: " << s.top() << endl;
+	s.pop();
+	s.print();
+
+	cout << "2) UN SOLO NODO" << endl;
+	s.push(7);
+	s.print();
+	cout << "top: " << s.top() << endl;
+	s.pop();
+	s.print();
+	cout << "top: " << s.top() << endl;
+
+	cout << "3) VARIOS NODOS" << endl;
+	s.push(1);
+	s.push(2);
+	s.push(3);
+	s.print();
+	cout << "top: " << s.top() << endl;
+	s.pop();
+	s.print();
+	cout << "top: " << s.top() << endl;
+
+	cout << "4) MODIFICAR POR REFERENCIA" << endl;
+	s.top() = 100;
+	s.print();
+
+	cout << "5) VACIAR Y PASARSE" << endl;
+	s.pop();
+	s.pop();
+	s.pop();
+	s.print();
+	cout << "top: " << s.top() << endl;
+
+	return 0;
+}
+
+*/
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
