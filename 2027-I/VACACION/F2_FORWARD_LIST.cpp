@@ -385,4 +385,171 @@ int main() {
 
 
 
+/*
+
+// Cola: push y pop con FList (versión O(n))
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class QueueFL {
+private:
+	Node* head;
+public:
+	QueueFL() {
+		head = nullptr;
+	}
+
+	~QueueFL() {
+		Node* tmp = nullptr;
+		Node* p = head;
+
+		while (p != nullptr) {
+			tmp = p;
+			p = p->next;
+			delete tmp;
+		}
+	}
+
+	void pop() {
+
+		if (head != nullptr) {
+			Node* tmp = nullptr;
+			Node** p = &head;
+			while (*p != nullptr) {
+				tmp = *p;
+				if ((*p)->next != nullptr) {
+					p = &((*p)->next);
+				}
+				else {
+					break;
+				}
+			}
+			*p = nullptr;
+			delete tmp;
+		}
+		else {
+			return;
+		}
+	}
+
+	void push(int data) {
+		Node* nodo = new Node(data);
+		nodo->next = head;
+		head = nodo;
+	}
+
+	int& back() {
+		static int no_datos = -1;
+		if (head != nullptr) {
+			return head->data;
+		}
+		else {
+			return no_datos;
+		}
+	}
+
+	int& front() {
+		static int no_datos = -1;
+		if (head != nullptr) {
+			Node* p = head;
+			while (p && p->next != nullptr) {
+				p = p->next;
+			}
+			return p->data;
+		}
+		else {
+			return no_datos;
+		}
+	}
+
+
+	void print() {
+		Node* p = head;
+		cout << "[ ";
+		while (p != nullptr) {
+			cout << p->data << " ";
+			p = p->next;
+		}
+		cout << "]" << endl;
+	}
+};
+
+
+void paso(QueueFL& q, string accion) {
+	cout << accion << endl;
+	cout << "   lista: ";
+	q.print();
+	cout << "   front: " << q.front() << "  back: " << q.back() << endl;
+}
+
+int main() {
+	QueueFL q;
+
+	cout << "=== 1) VACIA ===" << endl;
+	paso(q, "estado inicial");
+	q.pop();
+	paso(q, "pop sobre vacia");
+
+	cout << "=== 2) UN SOLO NODO ===" << endl;
+	q.push(7);
+	paso(q, "push(7)");
+	q.pop();
+	paso(q, "pop");
+
+	cout << "=== 3) ORDEN FIFO ===" << endl;
+	q.push(1);
+	paso(q, "push(1)");
+	q.push(2);
+	paso(q, "push(2)");
+	q.push(3);
+	paso(q, "push(3)");
+	q.pop();
+	paso(q, "pop");
+	q.pop();
+	paso(q, "pop");
+
+	cout << "=== 4) REFERENCIA ===" << endl;
+	q.push(4);
+	paso(q, "push(4)");
+	q.front() = 100;
+	paso(q, "front() = 100");
+	q.back() = 200;
+	paso(q, "back() = 200");
+
+	cout << "=== 5) VACIAR Y PASARSE ===" << endl;
+	q.pop();
+	paso(q, "pop");
+	q.pop();
+	paso(q, "pop");
+	q.pop();
+	paso(q, "pop sobre vacia");
+
+	return 0;
+}
+
+*/
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
 
