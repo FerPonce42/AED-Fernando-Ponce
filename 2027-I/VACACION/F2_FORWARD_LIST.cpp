@@ -2,7 +2,247 @@
 
 /*
 
-// aqui 
+// BASE
+
+// push_front, push_back, pop_front, pop_back
+// operator[], back, front
+// Casos borde : vacía y un solo nodo
+
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class FLIST {
+private:
+	Node* head;
+
+public:
+
+	FLIST() {
+
+		head = nullptr;
+
+	}
+
+	~FLIST() {
+		Node* r = head;
+		Node* tmp;
+
+		while (r != nullptr) {
+			tmp = r;
+			r = r->next;
+			delete tmp;
+		}
+	}
+
+	void push_front(int data) {
+
+		Node* nodo = new Node(data);
+
+		nodo->next = head;
+
+		head = nodo;
+
+	}
+
+	void push_back(int data) {
+
+		Node* nodo = new Node(data);
+
+		Node** p = &head;
+
+		while (*p != nullptr) {
+			p = &((*p)->next);
+		}
+
+		*p = nodo;
+
+	}
+
+	void pop_front() {
+
+		if (head != nullptr) {
+
+			Node* tmp = head;
+
+			head = head->next;
+
+			delete tmp;
+		}
+		else {
+			return;
+		}
+	}
+
+	void pop_back() {
+
+		if (head != nullptr) {
+			Node* tmp = nullptr;
+
+			Node** p = &head;
+
+			while (*p != nullptr) {
+				tmp = *p;
+				if ((*p)->next != nullptr) {
+					p = &((*p)->next);
+				}
+				else {
+					break;
+				}
+			}
+
+			*p = nullptr;
+
+			delete tmp;
+		}
+		else {
+			return;
+		}
+		
+	}
+
+	int& operator[](int i) {
+
+		static int fuera_rango = -1;
+		Node* p = head;
+		int c = 0;
+		if (i >= 0) {
+
+			while (p != nullptr && c < i) {
+				p = p->next;
+				c++;
+			}
+
+			if (p != nullptr && c == i) {
+				return p->data;
+			}
+			else {
+				return fuera_rango;
+			}
+		}
+		else {
+			return fuera_rango;
+		}
+	}
+
+	int& front() {
+		static int no_dato = -1;
+		if (head != nullptr) {
+			return head->data;
+		}
+		else {
+			return no_dato;
+		}
+	}
+
+	int& back() {
+		static int no_dato = -1;
+		if (head != nullptr) {
+			
+			Node** p = &head;
+			Node* tmp = nullptr;
+
+			while (*p != nullptr) {
+				tmp = *p;
+				if ((*p)->next != nullptr) {
+					p = &((*p)->next);
+				}
+				else {
+					break;
+				}
+			}
+
+			return tmp->data;
+		}
+		else {
+			return no_dato;
+		}
+	}
+
+	void print() {
+		Node* p = head;
+		cout << "HEAD -> ";
+		while (p != nullptr) {
+			cout << p->data << " -> ";
+			p = p->next;
+		}
+		cout << "NULL" << endl;
+		cout << "--------------------------------------------------------" << endl;
+	}
+};
+
+
+void datos(FLIST& fl) {
+	cout << "front: " << fl.front() << endl;
+	cout << "back: " << fl.back() << endl;
+	cout << "[0]: " << fl[0] << endl;
+	cout << "[1]: " << fl[1] << endl;
+	cout << "[5]: " << fl[5] << endl;
+	cout << "[-1]: " << fl[-1] << endl;
+}
+
+int main() {
+	FLIST fl;
+
+	cout << "1) VACIA" << endl;
+	fl.print();
+	datos(fl);
+	fl.pop_front();
+	fl.pop_back();
+	fl.print();
+
+	cout << "2) UN SOLO NODO" << endl;
+	fl.push_back(7);
+	fl.print();
+	datos(fl);
+	fl.pop_back();
+	fl.print();
+	fl.push_front(5);
+	fl.print();
+	fl.pop_front();
+	fl.print();
+	fl.push_back(9);
+	fl.pop_back();
+	fl.print();
+
+	cout << "3) VARIOS NODOS" << endl;
+	fl.push_back(1);
+	fl.push_back(2);
+	fl.push_back(3);
+	fl.push_front(0);
+	fl.print();
+	datos(fl);
+
+	fl.pop_front();
+	fl.print();
+	fl.pop_back();
+	fl.print();
+
+	cout << "4) MODIFICAR POR REFERENCIA" << endl;
+	fl.front() = 100;
+	fl[1] = 200;
+	fl.print();
+	fl.back() = 300;
+	fl.print();
+
+	cout << "5) VACIAR Y PASARSE" << endl;
+	fl.pop_back();
+	fl.pop_back();
+	fl.pop_back();
+	fl.print();
+	datos(fl);
+
+	return 0;
+}
 
 */
 
