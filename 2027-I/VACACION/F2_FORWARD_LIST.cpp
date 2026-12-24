@@ -801,3 +801,163 @@ int main() {
 
 
 */
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+/*
+
+// ENCONTRAR EL MEDIO
+
+// - Una sola pasada, sin contar nodos.
+// - No modificar la lista.
+// - Si son pares, devolver el segundo medio.
+// - Lista vacía devuelve nullptr, un solo nodo devuelve ese nodo.
+
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class FList {
+private:
+	Node* head;
+public:
+	FList() {
+		head = nullptr;
+	}
+	~FList() {
+		Node* p = head;
+		while (p != nullptr) {
+			Node* tmp = p;
+			p = p->next;
+			delete tmp;
+		}
+	}
+
+	void push(int data) {
+		Node* nodo = new Node(data);
+		nodo->next = head;
+		head = nodo;
+	}
+
+	void print() {
+		Node* p = head;
+		cout << "HEAD -> ";
+		while (p != nullptr) {
+			cout << p->data << " -> ";
+			p = p->next;
+		}
+		cout << "NULL" << endl;
+	}
+
+	Node* medio() {
+
+		if (head != nullptr) {
+			Node* p = head;
+			Node* a = head;
+
+			while (a && a->next != nullptr) {
+				p = p->next;
+				a = a->next->next;
+			}
+			return p;
+		}
+		else {
+			return nullptr;
+		}
+
+
+	}
+};
+
+void probar(FList& f, const char* esperado) {
+	f.print();
+	Node* m = f.medio();
+	cout << "Esperado: " << esperado << endl;
+	cout << "Obtenido: ";
+	if (m != nullptr) {
+		cout << m->data << endl;
+	}
+	else {
+		cout << "NULL" << endl;
+	}
+	cout << "----------------------------------" << endl;
+}
+
+int main() {
+	{
+		FList f;
+		probar(f, "NULL");
+	}
+	{
+		FList f;
+		f.push(10);
+		probar(f, "10");
+	}
+	{
+		FList f;
+		f.push(20); f.push(10);
+		probar(f, "20");
+	}
+	{
+		FList f;
+		f.push(30); f.push(20); f.push(10);
+		probar(f, "20");
+	}
+	{
+		FList f;
+		f.push(40); f.push(30); f.push(20); f.push(10);
+		probar(f, "30");
+	}
+	{
+		FList f;
+		f.push(50); f.push(40); f.push(30); f.push(20); f.push(10);
+		probar(f, "30");
+	}
+}
+
+*/
+
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+/*
+
+
+
+*/
