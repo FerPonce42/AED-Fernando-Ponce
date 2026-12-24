@@ -668,3 +668,136 @@ int main() {
 
 
 
+/*
+
+
+// MERGE DE DOS LISTAS ORDENADAS
+
+// - No crear nodos nuevos.
+// - No cambiar los datos, solo los next.
+// - No usar arreglo ni reordenar al final.
+// - B termina con head = nullptr (si no, se hace delete dos veces).
+// - Debe funcionar si A, B o ambas están vacías.
+
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class FList {
+private:
+	Node* head;
+public:
+	FList() {
+		head = nullptr;
+	}
+	~FList() {
+		Node* p = head;
+		while (p != nullptr) {
+			Node* tmp = p;
+			p = p->next;
+			delete tmp;
+		}
+	}
+
+	void push(int data) {
+		Node* nodo = new Node(data);
+		nodo->next = head;
+		head = nodo;
+	}
+
+	void print() {
+		Node* p = head;
+		cout << "HEAD -> ";
+		while (p != nullptr) {
+			cout << p->data << " -> ";
+			p = p->next;
+		}
+		cout << "NULL" << endl;
+	}
+
+	void merge(FList& b) {
+		Node** A = &head;
+		Node** B = &(b.head);
+		
+		while (*A && *B) {
+
+			Node* sigA = nullptr;
+			Node* sigB = nullptr;
+
+			if ((*A)->data < (*B)->data) {
+				A = &((*A)->next);
+			}
+			else {
+				sigA = *A;
+				*A = *B;
+				sigB = (*B)->next;
+				(*B)->next = sigA;
+				*B = sigB;
+			}
+		}
+
+		if (*B != nullptr) {
+			*A = *B;
+		}
+		*B = nullptr;
+
+	}
+};
+
+void probar(FList& a, FList& b, const char* esperado) {
+	a.merge(b);
+	cout << "Esperado: " << esperado << endl;
+	cout << "A: ";
+	a.print();
+	cout << "B: ";
+	b.print();
+	cout << "----------------------------------" << endl;
+}
+
+int main() {
+	{
+		FList a, b;
+		a.push(7); a.push(1);
+		b.push(3);
+		probar(a, b, "1 3 7");
+	}
+	{
+		FList a, b;
+		a.push(4); a.push(1);
+		probar(a, b, "1 4");
+	}
+	{
+		FList a, b;
+		b.push(5); b.push(2);
+		probar(a, b, "2 5");
+	}
+	{
+		FList a, b;
+		probar(a, b, "vacia");
+	}
+	{
+		FList a, b;
+		a.push(2); a.push(1);
+		b.push(9); b.push(8);
+		probar(a, b, "1 2 8 9");
+	}
+	{
+		FList a, b;
+		a.push(5); a.push(2);
+		b.push(2);
+		probar(a, b, "2 2 5");
+	}
+}
+
+
+
+*/
