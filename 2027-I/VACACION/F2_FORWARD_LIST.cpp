@@ -549,6 +549,121 @@ int main() {
 
 
 
+// REVERSE FLIST
+
+// - No crear nodos nuevos.
+// - No mover los datos, solo cambiar los next.
+// - No usar arreglo ni pila auxiliar.
+// - head termina apuntando al que era el último.
+// - Debe funcionar con la lista vacía y con un solo nodo.
+
+
+
+/*
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data; 
+	Node* next;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+	}
+};
+
+class FList {
+private:
+	Node* head;
+public:
+	FList() {
+		head = nullptr;
+	}
+	~FList() {
+		Node* tmp = nullptr;
+		Node* p = head;
+
+		while (p != nullptr) {
+			tmp = p;
+			p = p->next;
+			delete tmp;
+		}
+	}
+
+	void push(int data) {
+		Node* nodo = new Node(data);
+		nodo->next = head;
+		head = nodo;
+	}
+
+	void print() {
+		Node* p = head;
+		cout << "HEAD -> ";
+		while (p != nullptr) {
+			cout << p->data << " -> ";
+			p = p->next;
+		}
+		cout << "NULL" << endl;
+	}
+
+
+	void reverse() {
+
+		Node* ant = nullptr;
+		Node* act = head;
+		Node* sig = nullptr;
+
+		while (act != nullptr) {
+			sig = act->next;
+			act->next = ant;
+			ant = act;
+			act = sig;
+		}
+
+		head = ant;
+
+	}
+
+};
+
+
+
+int main() {
+
+	FList f;
+	cout << "FLIST NORMAL: " << endl;
+	f.push(50);
+	f.push(40);
+	f.push(30);
+	f.push(20);
+	f.push(10);
+	f.print();
+	cout << "----------------------------------" << endl;
+
+	cout << "FLIST REVERSE: " << endl;
+
+	f.reverse();
+	f.print();
+
+
+}
+
+*/
+
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
 
 
 
