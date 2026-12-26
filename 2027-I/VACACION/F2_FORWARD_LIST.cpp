@@ -1121,6 +1121,375 @@ int main() {
 
 /*
 
+// 25-II preg-SwapNodes
+//
+// Implemente el metodo swapNodes(int x, int y) que intercambia las posiciones
+// de dos nodos en una lista simplemente enlazada.
+// Intercambiar posiciones modificando punteros, NO intercambiar valores (data).
+//
+// Pautas:
+// 1. Buscar los nodos con valores x e y
+// 2. Si alguno no existe, no hacer nada
+// 3. Si son el mismo nodo, no hacer nada
+// 4. Intercambiar las posiciones modificando solo punteros
+// 5. Actualizar head si es necesario
+// 6. Tener cuidado con el caso de nodos adyacentes
+
+#include <iostream>
+
+struct Node {
+    int data;
+    Node* next;
+
+    Node(int val) {
+        data = val;
+        next = nullptr;
+    }
+};
+
+class SinglyLinkedList {
+private:
+    Node* head;
+
+public:
+    SinglyLinkedList() {
+        head = nullptr;
+    }
+
+    ~SinglyLinkedList() {
+        while (head) {
+            Node* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+
+    void push_back(int val) {
+        Node* newNode = new Node(val);
+        if (!head) {
+            head = newNode;
+        }
+        else {
+            Node* current = head;
+            while (current->next) {
+                current = current->next;
+            }
+            current->next = newNode;
+        }
+    }
+
+    void printForward() {
+        Node* current = head;
+        std::cout << "Lista: ";
+        while (current) {
+            std::cout << current->data;
+            if (current->next) std::cout << " -> ";
+            current = current->next;
+        }
+        std::cout << std::endl;
+    }
+
+    void swapNodes(int x, int y) {
+
+        bool x_encontrado = false;
+        bool y_encontrado = false;
+
+        Node** A = &head;
+        Node** B = &head;
+
+        while (*A) {
+            if ((*A)->data == x) {
+                x_encontrado = true;
+                break;
+            }
+            A = &((*A)->next);
+        }
+
+        while (*B) {
+            if ((*B)->data == y) {
+                y_encontrado = true;
+                break;
+            }
+            B = &((*B)->next);
+        }
+
+        if (x_encontrado && y_encontrado) {
+
+            Node* nodA = *A;
+            Node* sigA = (*A)->next;
+            Node* nodB = *B;
+            Node* sigB = (*B)->next;
+
+            //adyacentes:
+            if (sigA == nodB) {
+                // caso donde A va antes que B
+                *A = nodB;
+                nodA->next = nodB->next;
+                nodB->next = nodA;
+
+            }
+            else if (sigB == nodA) {
+                // caso donde B va antes de A
+                *B = nodA;
+                nodB->next = nodA->next;
+                nodA->next = nodB;
+            }
+            else {
+                // no adyacentes
+                *A = nodB;
+                (*A)->next = sigA;
+                *B = nodA;
+                (*B)->next = sigB;
+            }
+
+        }
+        else {
+            return;
+        }
+
+    }
+};
+
+
+int main() {
+    SinglyLinkedList lista;
+
+    // Crear lista: 10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70
+    lista.push_back(10);
+    lista.push_back(20);
+    lista.push_back(30);
+    lista.push_back(40);
+    lista.push_back(50);
+    lista.push_back(60);
+    lista.push_back(70);
+
+    std::cout << "LISTA ORIGINAL" << std::endl;
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "1 - Swap con valor inexistente - swap(10, 999)" << std::endl;
+    std::cout << "Antes:    10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70" << std::endl;
+    std::cout << "Esperado: 10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70" << std::endl;
+    lista.swapNodes(10, 999);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "2 - Swap del mismo valor - swap(30, 30)" << std::endl;
+    std::cout << "Antes:    10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70" << std::endl;
+    std::cout << "Esperado: 10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70" << std::endl;
+    lista.swapNodes(30, 30);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "3 - Swap de dos nodos no adyacentes - swap(20, 50)" << std::endl;
+    std::cout << "Antes:    10 -> 20 -> 30 -> 40 -> 50 -> 60 -> 70" << std::endl;
+    std::cout << "Esperado: 10 -> 50 -> 30 -> 40 -> 20 -> 60 -> 70" << std::endl;
+    lista.swapNodes(20, 50);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "4 - Swap que involucra head (no adyacente) - swap(10, 40)" << std::endl;
+    std::cout << "Antes:    10 -> 50 -> 30 -> 40 -> 20 -> 60 -> 70" << std::endl;
+    std::cout << "Esperado: 40 -> 50 -> 30 -> 10 -> 20 -> 60 -> 70" << std::endl;
+    lista.swapNodes(10, 40);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "5 - Swap que involucra el último elemento (no adyacente) - swap(30, 70)" << std::endl;
+    std::cout << "Antes:    40 -> 50 -> 30 -> 10 -> 20 -> 60 -> 70" << std::endl;
+    std::cout << "Esperado: 40 -> 50 -> 70 -> 10 -> 20 -> 60 -> 30" << std::endl;
+    lista.swapNodes(30, 70);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "6 - Swap de head con el último elemento (no adyacentes) - swap(40, 30)" << std::endl;
+    std::cout << "Antes:    40 -> 50 -> 70 -> 10 -> 20 -> 60 -> 30" << std::endl;
+    std::cout << "Esperado: 30 -> 50 -> 70 -> 10 -> 20 -> 60 -> 40" << std::endl;
+    lista.swapNodes(40, 30);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "7 - Swap de nodos adyacentes en el medio - swap(70, 10)" << std::endl;
+    std::cout << "Antes:    30 -> 50 -> 70 -> 10 -> 20 -> 60 -> 40" << std::endl;
+    std::cout << "Esperado: 30 -> 50 -> 10 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    lista.swapNodes(70, 10);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "8 - Swap de nodos adyacentes donde uno es head - swap(30, 50)" << std::endl;
+    std::cout << "Antes:    30 -> 50 -> 10 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    std::cout << "Esperado: 50 -> 30 -> 10 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    lista.swapNodes(30, 50);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "9 - Swap de nodos adyacentes donde uno es el último - swap(60, 40)" << std::endl;
+    std::cout << "Antes:    50 -> 30 -> 10 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    std::cout << "Esperado: 50 -> 30 -> 10 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    lista.swapNodes(60, 40);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "10 - Swap de head con su adyacente - swap(50, 30)" << std::endl;
+    std::cout << "Antes:    50 -> 30 -> 10 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    std::cout << "Esperado: 30 -> 50 -> 10 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    lista.swapNodes(50, 30);
+    lista.printForward();
+    std::cout << std::endl;
+
+    // Tests extra sobre la misma lista
+
+    std::cout << "11 - ADYACENTES INVERTIDOS: y va justo antes de x, en el medio - swap(10, 50)" << std::endl;
+    std::cout << "Antes:    30 -> 50 -> 10 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    std::cout << "Esperado: 30 -> 10 -> 50 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    lista.swapNodes(10, 50);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "12 - ADYACENTES INVERTIDOS: y es head - swap(10, 30)" << std::endl;
+    std::cout << "Antes:    30 -> 10 -> 50 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    std::cout << "Esperado: 10 -> 30 -> 50 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    lista.swapNodes(10, 30);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "13 - ADYACENTES INVERTIDOS: x es el último - swap(60, 40)" << std::endl;
+    std::cout << "Antes:    10 -> 30 -> 50 -> 70 -> 20 -> 40 -> 60" << std::endl;
+    std::cout << "Esperado: 10 -> 30 -> 50 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    lista.swapNodes(60, 40);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "14 - No adyacentes con x después de y - swap(60, 30)" << std::endl;
+    std::cout << "Antes:    10 -> 30 -> 50 -> 70 -> 20 -> 60 -> 40" << std::endl;
+    std::cout << "Esperado: 10 -> 60 -> 50 -> 70 -> 20 -> 30 -> 40" << std::endl;
+    lista.swapNodes(60, 30);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "15 - Head y último con los argumentos al revés - swap(40, 10)" << std::endl;
+    std::cout << "Antes:    10 -> 60 -> 50 -> 70 -> 20 -> 30 -> 40" << std::endl;
+    std::cout << "Esperado: 40 -> 60 -> 50 -> 70 -> 20 -> 30 -> 10" << std::endl;
+    lista.swapNodes(40, 10);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "16 - Dos nodos con uno en medio - swap(60, 70)" << std::endl;
+    std::cout << "Antes:    40 -> 60 -> 50 -> 70 -> 20 -> 30 -> 10" << std::endl;
+    std::cout << "Esperado: 40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    lista.swapNodes(60, 70);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "17 - Solo existe y - swap(999, 50)" << std::endl;
+    std::cout << "Antes:    40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    std::cout << "Esperado: 40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    lista.swapNodes(999, 50);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "18 - Ninguno existe - swap(999, 888)" << std::endl;
+    std::cout << "Antes:    40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    std::cout << "Esperado: 40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    lista.swapNodes(999, 888);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "19 - Head y último otra vez - swap(10, 40)" << std::endl;
+    std::cout << "Antes:    40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    std::cout << "Esperado: 10 -> 70 -> 50 -> 60 -> 20 -> 30 -> 40" << std::endl;
+    lista.swapNodes(10, 40);
+    lista.printForward();
+    std::cout << std::endl;
+
+    std::cout << "20 - Repetir el mismo swap devuelve la lista al estado anterior - swap(10, 40)" << std::endl;
+    std::cout << "Antes:    10 -> 70 -> 50 -> 60 -> 20 -> 30 -> 40" << std::endl;
+    std::cout << "Esperado: 40 -> 70 -> 50 -> 60 -> 20 -> 30 -> 10" << std::endl;
+    lista.swapNodes(10, 40);
+    lista.printForward();
+    std::cout << std::endl;
+
+    // Tests extra con listas propias
+
+    {
+        SinglyLinkedList lista1;
+        std::cout << "21 - Lista vacía - swap(10, 20)" << std::endl;
+        std::cout << "Antes:    (vacia)" << std::endl;
+        std::cout << "Esperado: (vacia)" << std::endl;
+        lista1.swapNodes(10, 20);
+        lista1.printForward();
+        std::cout << std::endl;
+    }
+
+    {
+        SinglyLinkedList lista2;
+        lista2.push_back(10);
+        std::cout << "22 - Un solo nodo, mismo valor - swap(10, 10)" << std::endl;
+        std::cout << "Antes:    10" << std::endl;
+        std::cout << "Esperado: 10" << std::endl;
+        lista2.swapNodes(10, 10);
+        lista2.printForward();
+        std::cout << std::endl;
+    }
+
+    {
+        SinglyLinkedList lista3;
+        lista3.push_back(10);
+        std::cout << "23 - Un solo nodo, otro valor inexistente - swap(10, 20)" << std::endl;
+        std::cout << "Antes:    10" << std::endl;
+        std::cout << "Esperado: 10" << std::endl;
+        lista3.swapNodes(10, 20);
+        lista3.printForward();
+        std::cout << std::endl;
+    }
+
+    {
+        SinglyLinkedList lista4;
+        lista4.push_back(10);
+        lista4.push_back(20);
+        std::cout << "24 - Dos nodos - swap(10, 20)" << std::endl;
+        std::cout << "Antes:    10 -> 20" << std::endl;
+        std::cout << "Esperado: 20 -> 10" << std::endl;
+        lista4.swapNodes(10, 20);
+        lista4.printForward();
+        std::cout << std::endl;
+    }
+
+    {
+        SinglyLinkedList lista5;
+        lista5.push_back(10);
+        lista5.push_back(20);
+        std::cout << "25 - Dos nodos con los argumentos al revés - swap(20, 10)" << std::endl;
+        std::cout << "Antes:    10 -> 20" << std::endl;
+        std::cout << "Esperado: 20 -> 10" << std::endl;
+        lista5.swapNodes(20, 10);
+        lista5.printForward();
+        std::cout << std::endl;
+    }
+
+    return 0;
+}
+
+
+*/
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+/*
+
 
 
 */
