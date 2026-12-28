@@ -1490,6 +1490,207 @@ int main() {
 
 /*
 
+// 23-II Parcial 1
+//
+// Considere el siguiente programa, que contiene una clase para una lista
+// enlazada y dos procesos externos a la lista: proc1 y proc2.
+//
+// En la funcion proc1, se debe implementar un algoritmo que procese a cada
+// elemento de la lista, y si un elemento es multiplo de 3 le sume 10.
+// El proceso debe realizarse utilizando function objects.
+//
+// En la funcion proc2, se debe implementar un algoritmo que procese cada
+// elemento de la lista, y verifique si esta ubicado correctamente segun el
+// orden de la lista. Si el orden no es correcto este elemento debe ser
+// eliminado. El proceso debe realizarse utilizando polimorfismo.
 
+#include <iostream>
+
+template <class T>
+struct CForwardNode
+{
+    CForwardNode(T x)
+    {
+        value = x;  next = 0;
+    }
+    T value;
+    CForwardNode<T>* next;
+};
+
+template <class T>
+class CForwardList
+{
+public:
+    CForwardList();
+    ~CForwardList();
+    bool Find(T x, CForwardNode<T>**& p);
+    bool Ins(T x);
+    bool Rem(T x);
+    void Print();
+
+    //agregare esto para que permitan usar al privado:
+    friend void proc1(CForwardList<int>* l);
+
+    friend void proc2(CForwardList<int>* l);
+
+private:
+    CForwardNode<T>* head;
+};
+
+template <class T>
+CForwardList<T>::CForwardList()
+{
+    head = 0;
+}
+
+template <class T>
+CForwardList<T>::~CForwardList()
+{
+    //...
+}
+
+template <class T>
+bool CForwardList<T>::Find(T x, CForwardNode<T>**& p)
+{
+    for (p = &head; *p && (*p)->value < x; p = &(*p)->next);
+    return *p && (*p)->value == x;
+}
+
+template <class T>
+bool CForwardList<T>::Ins(T x)
+{
+    CForwardNode<T>** p;
+    if (Find(x, p)) return 0;
+    CForwardNode<T>* t = new CForwardNode<T>(x);
+    t->next = *p;
+    *p = t;
+    return 1;
+}
+
+template <class T>
+bool CForwardList<T>::Rem(T x)
+{
+    CForwardNode<T>** p;
+    if (!Find(x, p)) return 0;
+    CForwardNode<T>* t = *p;
+    *p = t->next;
+    delete t;
+    return 1;
+}
+
+template <class T>
+void CForwardList<T>::Print()
+{
+    for (CForwardNode<T>* t = head; t; t = t->next)
+        std::cout << t->value << " ";
+    std::cout << "\n";
+}
+
+
+// FUNCIONES que no pertenecen a la logica de FLIST:
+
+
+
+// En la funcion proc1, se debe implementar un algoritmo que procese a cada
+// elemento de la lista, y si un elemento es multiplo de 3 le sume 10.
+// El proceso debe realizarse utilizando function objects.
+
+// el operator() no deja estar fuera, creé esta meirdsa. osea si puede cuando es +  - y eso, pero aqui daba error
+struct FunctionObjects {
+    void operator()(CForwardNode<int>* nodo) {
+        if (nodo->value % 3 == 0) {
+            nodo->value = nodo->value + 10;
+        }
+    }
+};
+
+void proc1(CForwardList<int>* l)
+{//function objects
+
+    //logica que pide el enunciado:
+    CForwardNode<int>* p = l->head;
+
+    FunctionObjects objeto; // crear el objeto
+
+    while (p) {
+
+        objeto(p); // usarlo como si fuera funcion, osea : FUNCTION OBJET
+
+        p = p->next;
+    }
+
+}
+
+
+
+//------------------------------------------------
+// En la funcion proc2, se debe implementar un algoritmo que procese cada
+// elemento de la lista, y verifique si esta ubicado correctamente segun el
+// orden de la lista. Si el orden no es correcto este elemento debe ser
+// eliminado. El proceso debe realizarse utilizando polimorfismo.
+
+//Aqui para aplicar el polimofismo tengo que inventarme webada:
+
+class PADRE {
+public:
+    virtual CForwardNode<int>** ASC(CForwardNode<int>** p, int& menor) {
+        return nullptr; // no quiero aqui nada.
+    }
+};
+
+class HIJA : public PADRE {
+public:
+    CForwardNode<int>** ASC(CForwardNode<int>** p, int& menor) override {
+        if (menor <= (*p)->value) {
+            menor = (*p)->value;
+            p = &((*p)->next);
+           
+        }
+        else {
+            // logica del borrado
+            CForwardNode<int>* tmp = *p;
+            *p = (*p)->next;
+
+            delete tmp;
+        }
+
+        return p;
+        
+    }
+};
+
+
+void proc2(CForwardList<int>* l)
+{//polimorfismo
+    CForwardNode<int>** p = &(l->head);
+    int menor = (*p)->value;
+
+    HIJA obj;
+
+    PADRE* ptr = &obj;
+
+    while (*p) {
+
+        p = ptr->ASC(p, menor);
+        
+    }
+}
+
+int main()
+{
+    CForwardList<int> l;
+    l.Ins(6);   l.Ins(18);  l.Ins(26);  l.Ins(17);
+    l.Ins(3);   l.Ins(4);   l.Ins(27);  l.Ins(30);
+    l.Ins(7);   l.Ins(11);  l.Ins(24);  l.Ins(25);
+    l.Ins(1);   l.Ins(2);   l.Print();
+    proc1(&l);  l.Print();
+    proc2(&l);  l.Print();
+}
 
 */
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/

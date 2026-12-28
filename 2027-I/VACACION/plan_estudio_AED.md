@@ -1,4 +1,4 @@
-# Plan de estudio AED (dic–feb)
+# Plan de estudio AED (dic–mar)
 
 Documento portátil: pégalo en cualquier chat nuevo y di «estoy en la ficha N, parte X».
 
@@ -28,18 +28,19 @@ Documento portátil: pégalo en cualquier chat nuevo y di «estoy en la ficha N,
 | Semana | Fechas | Fichas |
 |---|---|---|
 | 1 | 14–18 dic | 1 Vector |
-| 2 | 21–25 dic | 2 ForwardList, 3 List |
-| 3 | 28 dic–1 ene | 4 Deque (3 versiones) |
-| 4 | 4–8 ene | 5 Stack y Queue, 6 SortedList |
-| 5 | 11–15 ene | 7 BST |
-| 6 | 18–22 ene | 8 Recorridos y profundidad |
-| 7 | 25–29 ene | 9 AVL y set, 10 Heaps |
-| 8 | 1–5 feb | 11 Sparse Matrix |
-| 9 | 8–12 feb | 12 Threads |
-| 10 | 15–19 feb | 13 Hash |
-| 11 | 22–26 feb | 14 Grafos |
+| 2 | 21–25 dic | 2 ForwardList |
+| 3 | 28 dic–1 ene | 3 List |
+| 4 | 4–8 ene | 4 Deque (3 versiones) |
+| 5 | 11–15 ene | 5 Stack y Queue, 6 SortedList |
+| 6 | 18–22 ene | 7 BST |
+| 7 | 25–29 ene | 8 Recorridos y profundidad |
+| 8 | 1–5 feb | 9 AVL y set, 10 Heaps |
+| 9 | 8–12 feb | 11 Sparse Matrix |
+| 10 | 15–19 feb | 12 Threads |
+| 11 | 22–26 feb | 13 Hash |
+| 12 | 1–5 mar | 14 Grafos |
 
-Orden = el del profe (26-1 y 26-2). Viernes: repaso en frío de lo ya visto y el BOSS de la semana. Desde la semana 7, un simulacro mezclado cada viernes (tres enunciados de fichas distintas, en papel, sin mirar). Feriados 25-dic y 1-ene: se recuperan otro día.
+Orden = el del profe (26-1 y 26-2). Viernes: repaso en frío de lo ya visto y el BOSS de la semana. Desde la semana 8, un simulacro mezclado cada viernes (tres enunciados de fichas distintas, en papel, sin mirar). Feriados 25-dic y 1-ene: se recuperan otro día.
 
 Cada ficha tiene 4 partes: ANTES DE EMPEZAR (un concepto chico, en papel), BASE (lo que el profe pide siempre), IMPLEMENTA CON ESTO (practicar otras estructuras usando la que se acaba de ver) y BOSS (preguntas reales de exámenes, que solo usan lo visto hasta esa ficha).
 
@@ -90,7 +91,7 @@ BOSS
 - [x] 26-I preg_xqueue: cola FIFO en O(1), sin std (hecho en frío, 8 min, pasó los 5 tests)
 - [x] Pila en tiempo constante
 
-### Ficha 2 · ForwardList (CForwardList)
+### Ficha 2 · ForwardList (CForwardList) ✅ CERRADA
 
 ```
  head                  tail
@@ -106,30 +107,30 @@ COSTOS (con tail)
 
 ANTES DE EMPEZAR (papel, 10 a 15 min, sin compilar): Node** en una lista de 3 nodos
 
-- [ ] Dibuja head -> [10] -> [20] -> [30]
-- [ ] Simula en papel `Node** p = &head;` ¿A qué apunta p? ¿Y *p?
-- [ ] ¿Qué hace `p = &(*p)->next;`?
-- [ ] Con eso, explica cómo insertarías el 15 entre el 10 y el 20
+- [x] Dibuja head -> [10] -> [20] -> [30]
+- [x] Simula en papel `Node** p = &head;` ¿A qué apunta p? ¿Y *p?
+- [x] ¿Qué hace `p = &(*p)->next;`?
+- [x] Con eso, explica cómo insertarías el 15 entre el 10 y el 20
 
 BASE
 
-- [ ] push_front, push_back, pop_front, pop_back
-- [ ] operator[], back, front
-- [ ] Casos borde: vacía y un solo nodo
+- [x] push_front, push_back, pop_front, pop_back
+- [x] operator[], back, front
+- [x] Casos borde: vacía y un solo nodo
 
 IMPLEMENTA CON UNA LISTA SIMPLE
 
-- [ ] Pila: push, pop, top en O(1)
-- [ ] Cola: push y pop en O(1) (usa tail)
-- [ ] reverse
-- [ ] Merge de dos listas ordenadas
-- [ ] Encontrar el medio (dos punteros)
+- [x] Pila: push, pop, top en O(1)
+- [x] Cola: push y pop en O(n) (versión FList)
+- [x] reverse
+- [x] Merge de dos listas ordenadas
+- [x] Encontrar el medio (dos punteros)
 
 BOSS
 
-- [ ] 26-I sort_list: ordenar la lista con el método que quieras
-- [ ] 25-II swapNodes(x, y) moviendo punteros, no datos
-- [ ] 23-II proc1 y proc2 (function objects y polimorfismo)
+- [x] 26-I sort_list: ordenar la lista con el método que quieras
+- [x] 25-II swapNodes(x, y) moviendo punteros, no datos
+- [x] 23-II proc1 y proc2 (function objects y polimorfismo)
 
 ### Ficha 3 · Lista doble (CList)
 
