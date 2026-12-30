@@ -405,7 +405,153 @@ int main()
 
 /*
 
+//1. Cola(ColaList) : todas O(1)
 
+//push, pop, top
+//empty, size
+
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node* prev;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+		prev = nullptr;
+	}
+};
+
+class QueueList {
+private:
+	Node* head;
+	Node* tail;
+	int ELEM;
+public:
+	QueueList() {
+		head = nullptr;
+		tail = nullptr;
+		ELEM = 0;
+	}
+
+	~QueueList() {
+		Node* x = head;
+		Node* tmp = nullptr;
+		while (x) {
+			tmp = x;
+			x = x->next;
+			delete tmp;
+		}
+		head = nullptr;
+		tail = nullptr;
+	}
+
+	void push(int data) {
+		Node* n = new Node(data);
+		if (ELEM == 0) {
+			head = n;
+			tail = n;
+		}
+		else {
+			n->next = head;
+			head->prev = n;
+			head = n;
+		}
+		ELEM++;
+	}
+
+	void pop() {
+		Node* tmp = tail;
+		if (ELEM == 0) {
+			return;
+		}
+		else if (head == tail) {
+			head = nullptr;
+			tail = nullptr;
+		}
+		else {
+			tail = tail->prev;
+			tail->next = nullptr;
+		}
+		delete tmp;
+		ELEM--;
+	}
+
+	int& front() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return tail->data;
+		}
+		else {
+			return error;
+		}
+	}
+
+	int& back() {
+		static int error = -1;
+		if (ELEM > 0) {
+			return head->data;
+		}
+		else {
+			return error;
+		}
+	}
+
+	bool empty() {
+		if (ELEM == 0) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+
+	int size() {
+		return ELEM;
+	}
+};
+
+// PRUEBAS:
+void estado(QueueList& c, const char* titulo, const char* esperado)
+{
+	cout << "\n=== " << titulo << " ===" << endl;
+	cout << "Esperado : " << esperado << endl;
+	cout << "Salida   : front=" << c.front();
+	cout << "  back=" << c.back();
+	cout << "  size=" << c.size();
+	cout << "  empty=" << c.empty() << endl;
+}
+
+int main()
+{
+	QueueList c;
+
+	estado(c, "recien creada", "front=-1  back=-1  size=0  empty=1");
+
+	c.pop();
+	estado(c, "pop en vacia", "front=-1  back=-1  size=0  empty=1");
+
+	c.push(10);
+	estado(c, "un elemento", "front=10  back=10  size=1  empty=0");
+
+	c.push(20);
+	c.push(30);
+	estado(c, "tres elementos", "front=10  back=30  size=3  empty=0");
+
+	c.pop();
+	estado(c, "un pop", "front=20  back=30  size=2  empty=0");
+
+	c.pop();
+	c.pop();
+	c.pop();
+	estado(c, "pop de mas", "front=-1  back=-1  size=0  empty=1");
+
+	c.push(7);
+	estado(c, "reusar", "front=7  back=7  size=1  empty=0");
+}
 
 */
 
@@ -419,3 +565,26 @@ int main()
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
+
+
+
+
+
+
+
+
+
+/*
+
+
+
+*/
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
