@@ -808,7 +808,167 @@ int main()
 
 /*
 
+//NODO CENTINELA
+//[] Constructor(arma C solo)
+//[] push_front, push_back
+//[] pop_front, pop_back(nunca borran C)
+//[] print(sin imprimir C)
+//[] Destructor(borra también C)
+#include <iostream>
+using namespace std;
 
+struct Node {
+	int data;
+	Node* next;
+	Node* prev;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+		prev = nullptr;
+	}
+};
+
+class ListCentinel {
+private:
+	Node* c;
+public:
+	ListCentinel() {
+		c = new Node(0);
+		c->next = c;
+		c->prev = c;
+	}
+	~ListCentinel() {
+		Node* x = c->next;
+		Node* tmp = nullptr;
+		while (x != c) {
+			tmp = x;
+			x = x->next;
+			delete tmp;
+		}
+
+		delete c;
+	}
+	void push_front(int data) {
+		Node* n = new Node(data);
+		n->next = c->next;
+		n->prev = c;
+		c->next->prev = n;
+		c->next = n;
+
+	}
+	void push_back(int data) {
+		Node* n = new Node(data);
+		n->next = c;
+		n->prev = c->prev;
+		c->prev->next = n;
+		c->prev = n;
+	}
+	void pop_front() {
+		if (c->next == c && c->prev ==c) {
+			return;
+		}
+		Node* tmp = c->next;
+
+		c->next->next->prev = c;
+		c->next = c->next->next;
+
+		delete tmp;
+	}
+	void pop_back() {
+		if (c->next == c && c->prev == c) {
+			return;
+		}
+		Node* tmp = c->prev;
+
+		c->prev->prev->next = c;
+		c->prev = c->prev->prev;
+
+		delete tmp;
+	}
+	void print() {
+		Node* x = c->next;
+		while (x != c) {
+			cout << x->data << " ";
+			x = x->next;
+		}
+		cout << endl;
+	}
+
+
+	// PRUEBAS:
+	void verificar() {
+		bool ok = true;
+		int cantidad = 0;
+		Node* x = c;
+		do {
+			if (x->next == nullptr || x->next->prev != x) {
+				ok = false;
+			}
+			else {
+				x = x->next;
+				cantidad++;
+			}
+		} while (ok && x != c);
+
+		if (ok) {
+			cout << "size=" << cantidad - 1 << "  circular=1" << endl;
+		}
+		else {
+			cout << "circular=0" << endl;
+		}
+	}
+};
+
+// PRUEBAS:
+void estado(ListCentinel& l, const char* titulo, const char* esperado)
+{
+	cout << "\n=== " << titulo << " ===" << endl;
+	cout << "Esperado : " << esperado << endl;
+	cout << "Lista    : ";
+	l.print();
+	l.verificar();
+}
+
+int main()
+{
+	{
+		ListCentinel l;
+
+		l.pop_front();
+		l.pop_back();
+		estado(l, "pop en vacia", "vacia, size=0");
+
+		l.push_front(10);
+		estado(l, "un nodo (front)", "10, size=1");
+
+		l.pop_back();
+		l.push_back(20);
+		estado(l, "un nodo (back)", "20, size=1");
+
+		l.pop_front();
+		estado(l, "vaciar", "vacia, size=0");
+
+		l.push_back(30);
+		l.push_back(40);
+		l.push_front(20);
+		l.push_front(10);
+		estado(l, "varios", "10 20 30 40, size=4");
+
+		l.pop_front();
+		l.pop_back();
+		estado(l, "pop en ambos lados", "20 30, size=2");
+
+		l.pop_back();
+		l.pop_back();
+		l.pop_back();
+		estado(l, "pop de mas", "vacia, size=0");
+
+		l.push_back(7);
+		l.push_back(8);
+		estado(l, "reusar", "7 8, size=2");
+	}
+	cout << "\nDestructor termino" << endl;
+}
 
 */
 
@@ -821,4 +981,25 @@ int main()
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
 
+
+
+
+
+
+
+/*
+
+
+
+*/
+
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
