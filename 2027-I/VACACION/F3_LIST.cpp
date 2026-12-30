@@ -576,7 +576,216 @@ int main()
 
 /*
 
+//Lista circular: extremos en O(1)
+//[] push_front
+//[] push_back
+//[] pop_front
+//[] pop_back
+//[] print: una sola vuelta
+//[] Destructor : que termine(ojo, ya no hay nulo al final)
+//[] Casos borde : vacía y un solo nodo
 
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node* prev;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+		prev = nullptr;
+	}
+};
+
+class ListCircular {
+private:
+	Node* head;
+	Node* tail;
+	int ELEM;
+public:
+	ListCircular() {
+		head = nullptr;
+		tail = nullptr;
+		ELEM = 0;
+	}
+	~ListCircular() {
+		Node* x = head;
+		Node* tmp = nullptr;
+		for (int i = 0; i < ELEM; i++) {
+			tmp = x;
+			x = x->next;
+			delete tmp;
+		}
+		head = nullptr;
+		tail = nullptr;
+	}
+
+	void push_front(int data) {
+		Node* n = new Node(data);
+		if (ELEM == 0) {
+			head = n;
+			tail = n;
+			n->prev = head;
+			n->next = tail;
+		}
+		else {
+			n->next = head;
+			n->prev = head->prev;
+
+			head->prev = n;
+			tail->next = n;
+			
+			head = n;
+		}
+		ELEM++;
+	}
+
+	void push_back(int data) {
+		Node* n = new Node(data);
+		if (ELEM == 0) {
+			head = n;
+			tail = n;
+			n->prev = head;
+			n->next = tail;
+		}
+		else {
+			n->next = tail->next;
+			n->prev = tail;
+
+			tail->next = n;
+			head->prev = n;
+
+			tail = n;
+		}
+		ELEM++;
+	}
+
+	void pop_front() {
+		if (ELEM == 0) {
+			return;
+		}
+		Node* tmp = head;
+		if (head == tail) {
+			head = nullptr;
+			tail = nullptr;
+		}
+		else {
+			head = head->next;
+			head->prev = tail;
+			tail->next = head;
+		}
+		delete tmp;
+		ELEM--;
+	}
+	
+	void pop_back() {
+		if (ELEM == 0) {
+			return;
+		}
+		Node* tmp = tail;
+		if (tail == head) {
+			tail = nullptr;
+			head = nullptr;
+		}
+		else {
+			tail = tail->prev;
+			tail->next = head;
+			head->prev = tail;
+		}
+		delete tmp;
+		ELEM--;
+	}
+
+	void print() {
+		Node* x = head;
+		for (int i = 0; i < ELEM; i++) {
+			cout << x->data << " ";
+			x = x->next;
+		}
+		cout << endl;
+	}
+
+
+	// PRUEBA: 
+	void verificar() {
+		bool ok = true;
+		if (ELEM == 0) {
+			ok = (head == nullptr && tail == nullptr);
+		}
+		else if (head == nullptr || tail == nullptr) {
+			ok = false;
+		}
+		else {
+			Node* x = head;
+			for (int i = 0; i < ELEM && ok; i++) {
+				if (x->next == nullptr || x->next->prev != x) {
+					ok = false;
+				}
+				else {
+					x = x->next;
+				}
+			}
+			if (ok && (x != head || tail->next != head)) {
+				ok = false;
+			}
+		}
+		cout << "size=" << ELEM << "  circular=" << ok << endl;
+	}
+};
+
+//PREUBAS:
+void estado(ListCircular& l, const char* titulo, const char* esperado)
+{
+	cout << "\n=== " << titulo << " ===" << endl;
+	cout << "Esperado : " << esperado << endl;
+	cout << "Lista    : ";
+	l.print();
+	cout << endl;
+	l.verificar();
+}
+
+int main()
+{
+	{
+		ListCircular l;
+
+		l.pop_front();
+		l.pop_back();
+		estado(l, "pop en vacia", "vacia, size=0");
+
+		l.push_front(10);
+		estado(l, "un nodo (front)", "10, size=1");
+
+		l.pop_back();
+		l.push_back(20);
+		estado(l, "un nodo (back)", "20, size=1");
+
+		l.pop_front();
+		estado(l, "vaciar", "vacia, size=0");
+
+		l.push_back(30);
+		l.push_back(40);
+		l.push_front(20);
+		l.push_front(10);
+		estado(l, "varios", "10 20 30 40, size=4");
+
+		l.pop_front();
+		l.pop_back();
+		estado(l, "pop en ambos lados", "20 30, size=2");
+
+		l.pop_back();
+		l.pop_back();
+		l.pop_back();
+		estado(l, "pop de mas", "vacia, size=0");
+
+		l.push_back(7);
+		l.push_back(8);
+		estado(l, "reusar", "7 8, size=2");
+	}
+	cout << "\nDestructor termino" << endl;
+}
 
 */
 
@@ -588,3 +797,28 @@ int main()
 
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+
+/*
+
+
+
+*/
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
