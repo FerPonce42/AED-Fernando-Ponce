@@ -246,7 +246,144 @@ int main()
 
 /*
 
+//1. Pila(PilaList) : todas O(1)
 
+//push, pop, top
+//empty, size
+
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+	int data;
+	Node* next;
+	Node* prev;
+	Node(int d) {
+		data = d;
+		next = nullptr;
+		prev = nullptr;
+	}
+};
+
+class StackList {
+private:
+	Node* head;
+	Node* tail;
+	int ELEM;
+public:
+	StackList() {
+		head = nullptr;
+		tail = nullptr;
+		ELEM = 0;
+	}
+	~StackList() {
+		Node* x = head;
+		Node* tmp = nullptr;
+		while (x) {
+			tmp = x;
+			x = x->next;
+			delete tmp;
+		}
+		head = nullptr;
+		tail = nullptr;
+	}
+
+	void push(int data) {
+		Node* n = new Node(data);
+		if (ELEM == 0) {
+			head = n;
+			tail = n;
+		}
+		else {
+			n->next = head;
+			head->prev = n;
+			head = n;
+		}
+		ELEM++;
+	}
+
+	void pop() {
+		if (ELEM == 0) {
+			return;
+		}
+		Node* tmp = head;
+		if (head == tail) {
+			head = nullptr;
+			tail = nullptr;
+		}
+		else {
+			head = head->next;
+			head->prev = nullptr;
+		}
+		delete tmp;
+		ELEM--;
+	}
+
+	int& top() {
+		static int error = -1;
+		if (ELEM == 0) {
+			return error;
+		}
+		else {
+			return head->data;
+		}
+	}
+
+	bool empty() {
+		if (ELEM == 0) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+
+	int size() {
+		return ELEM;
+	}
+
+};
+
+
+// PRUEBAS
+
+void estado(StackList& p, const char* titulo, const char* esperado)
+{
+	cout << "\n=== " << titulo << " ===" << endl;
+	cout << "Esperado : " << esperado << endl;
+	cout << "Salida   : top=" << p.top();
+	cout << "  size=" << p.size();
+	cout << "  empty=" << p.empty() << endl;
+}
+
+int main()
+{
+	StackList p;
+
+	estado(p, "recien creada", "top=-1  size=0  empty=1");
+
+	p.pop();
+	estado(p, "pop en vacia", "top=-1  size=0  empty=1");
+
+	p.push(10);
+	estado(p, "un elemento", "top=10  size=1  empty=0");
+
+	p.push(20);
+	p.push(30);
+	estado(p, "tres elementos", "top=30  size=3  empty=0");
+
+	p.pop();
+	estado(p, "un pop", "top=20  size=2  empty=0");
+
+	p.pop();
+	p.pop();
+	p.pop();
+	estado(p, "pop de mas", "top=-1  size=0  empty=1");
+
+	p.push(7);
+	estado(p, "reusar", "top=7  size=1  empty=0");
+}
 
 */
 
@@ -263,4 +400,22 @@ int main()
 
 
 
+
+
+
+/*
+
+
+
+*/
+
+
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 
