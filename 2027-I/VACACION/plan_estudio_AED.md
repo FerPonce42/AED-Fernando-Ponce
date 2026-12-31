@@ -131,6 +131,7 @@ BOSS
 - [x] 26-I sort_list: ordenar la lista con el método que quieras
 - [x] 25-II swapNodes(x, y) moviendo punteros, no datos
 - [x] 23-II proc1 y proc2 (function objects y polimorfismo)
+- [x] 24-I lista circular simple ordenada: ADD y DEL
 
 ### Ficha 3 · Lista doble (CList)
 
@@ -147,26 +148,25 @@ COSTOS
 
 ANTES DE EMPEZAR (papel, 10 a 15 min, sin compilar): enlazar prev y next
 
-- [ ] Dibuja [10] <-> [30] y quieres insertar el 20 en medio
-- [ ] ¿Cuántos punteros cambian y en qué orden?
-- [ ] ¿Qué se pierde si cambias uno antes de tiempo?
+- [x] Dibuja [10] <-> [30] y quieres insertar el 20 en medio
+- [x] ¿Cuántos punteros cambian y en qué orden?
+- [x] ¿Qué se pierde si cambias uno antes de tiempo?
 
 BASE
 
-- [ ] push_front, push_back, pop_front, pop_back
-- [ ] operator[], back, front
-- [ ] Casos borde: vacía y un solo nodo
+- [x] push_front, push_back, pop_front, pop_back
+- [x] operator[], back, front
+- [x] Casos borde: vacía y un solo nodo
 
 IMPLEMENTA CON UNA LISTA DOBLE
 
-- [ ] Pila y cola
-- [ ] Deque (extremos en O(1))
-- [ ] Lista circular
-- [ ] Con nodo centinela
+- [x] Pila y cola
+- [x] Lista circular
+- [x] Con nodo centinela
 
 BOSS
 
-- [ ] 24-I lista circular ordenada: ADD y DEL
+- [ ] 24-I lista circular ordenada: ADD y DEL (versión doble, después del split)
 - [ ] 24-II split_list(pivot): menores a un lado, mayores al otro
 
 ### Ficha 4 · Deque (CDeque / XDeque)
