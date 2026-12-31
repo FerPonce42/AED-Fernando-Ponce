@@ -1694,3 +1694,150 @@ int main()
 
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+/*
+
+
+//Pregunta 1 - LISTA SIMPLE CIRCULAR ORDENADA! PARCIAL - 24-I
+//	En el siguiente código implementa el método ADD y DEL de la clase CircularLinkedList
+//	que es una lista circular ordenada.
+//
+
+#include <iostream>
+using namespace std;
+class node
+{
+public:
+	int data;
+	node* next;
+};
+
+class CircularLinkedList
+{
+	node* head = NULL;
+public:
+	void add(int value) {
+		node* n = new node(value);
+		
+		if (head == nullptr) {
+			head = n;
+			n->next = head;
+			return;
+		}
+
+		if (value < head->data) {
+			n->next = head;
+			node* p = head;
+			while (p->next != head) {
+				p = p->next;
+			}
+			p->next = n;
+			head = n;
+		}
+		else {
+			node** p = &(head->next);
+			while ((*p) != head && value > (*p)->data) {
+				p = &((*p)->next);
+			}
+			n->next = *p;
+			*p = n;
+		}
+	}
+
+	void del(int value) {
+		if (head == nullptr) {
+			return;
+		}
+
+		node* tmp = head;
+
+		if (head == head->next) {
+			if (value == head->data) {
+				head = nullptr;
+			}
+			else {
+				return;
+			}
+			
+		}
+		else if (value == head->data) {
+			head = head->next;
+			node* x = head;
+			while (x->next != tmp) {
+				x = x->next;
+			}
+			x->next = head;
+		}
+		else {
+			node** p = &(head->next);
+			while ((*p)->next != head && value > (*p)->data) {
+				p = &((*p)->next);
+			}
+			if (value == (*p)->data) {
+				tmp = *p;
+				*p = (*p)->next;
+			}
+			else {
+				return;
+			}
+		}
+		delete tmp;
+	}
+
+	void print()
+	{
+		int cont = 0;
+		node* ptr = head;
+		cout << "head->";
+		while (head && cont < 1)
+		{
+
+			cout << ptr->data << " -> ";
+			ptr = ptr->next;
+			if (ptr == head) cont++;
+		}
+		if (head) cout << ptr->data;
+		cout << " <- head \n ";
+
+	}
+};
+
+int main()
+{
+	int ADD[10] = { 2,4,6,8,10,1,3,5,7,9 };
+	int DEL[10] = { 9,7,5,3,1,10,8,6,4,2 };
+	CircularLinkedList CLL;
+	for (int i = 0; i < 10; i++) {
+		cout << "ADD " << ADD[i] << endl;
+		CLL.add(ADD[i]);
+		CLL.print();
+	}
+
+
+	
+	
+	for (int i = 0; i < 10; i++) {
+	cout << "DEL " << DEL[i] << endl;
+	CLL.del(DEL[i]);
+	CLL.print();
+	}
+	
+
+}
+
+*/
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
