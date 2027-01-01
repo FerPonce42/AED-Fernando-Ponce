@@ -989,7 +989,239 @@ int main()
 
 /*
 
+//24 - II: split_list(pivot)
 
+//Es una lista doble normal, no circular : hay head, tail y nulos en los extremos.El archivo es boss_24 - II.cpp.
+
+//Qué pide : recibes un puntero a un nodo(el pivot) y reacomodas la lista :
+
+//[menores que pivot] pivot[mayores que pivot]
+
+//Ejemplo corto
+
+//antes : 43  67  34  20  71  12        pivot = el 43 (head)
+//después : 12  20  34  43  67  71 (es un... ejemplo. pues el ejercicio no especifica un orden al insertar. la cosa es que se respete lo de los menores izq y mayores der)
+
+//Condiciones
+
+//head y tail deben quedar correctos.
+//Los prev también, aunque print solo recorre next.
+
+//Qué hace el main : mete 15 números y llama split_list cuatro veces, alternando head y tail como pivot.Los push, pop, print y el destructor ya vienen hechos.
+
+
+#include <iostream>
+#include <stdexcept>
+
+class Node
+{
+public:
+    Node(int value);
+
+    int data;
+    Node* next;
+    Node* prev;
+};
+
+class DoublyLinkedList
+{
+public:
+    DoublyLinkedList();
+    ~DoublyLinkedList();
+
+    void push_front(int value);
+    void push_back(int value);
+    void pop_front();
+    void pop_back();
+    void print();
+
+    Node* get_head();
+    Node* get_tail();
+
+    void split_list(Node* pivot);
+
+private:
+    Node* head;
+    Node* tail;
+};
+
+Node::Node(int value)
+{
+    data = value;
+    next = 0;
+    prev = 0;
+}
+
+DoublyLinkedList::DoublyLinkedList()
+{
+    head = 0;
+    tail = 0;
+}
+
+DoublyLinkedList::~DoublyLinkedList()
+{
+    while (head)
+    {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+void DoublyLinkedList::push_front(int value)
+{
+    Node* newNode = new Node(value);
+    if (head == 0)
+        head = tail = newNode;
+    else
+    {
+        newNode->next = head;
+        head->prev = newNode;
+        head = newNode;
+    }
+}
+
+void DoublyLinkedList::push_back(int value)
+{
+    Node* newNode = new Node(value);
+    if (tail == 0)
+        head = tail = newNode;
+    else
+    {
+        newNode->prev = tail;
+        tail->next = newNode;
+        tail = newNode;
+    }
+}
+
+void DoublyLinkedList::pop_front()
+{
+    if (head == 0)
+        throw std::runtime_error("The list is empty");
+
+    Node* temp = head;
+    head = head->next;
+    if (head)
+        head->prev = 0;
+    else
+        tail = 0;
+    delete temp;
+}
+
+void DoublyLinkedList::pop_back()
+{
+    if (tail == 0)
+        throw std::runtime_error("The list is empty");
+
+    Node* temp = tail;
+    tail = tail->prev;
+    if (tail)
+        tail->next = 0;
+    else
+        head = 0;
+    delete temp;
+}
+
+void DoublyLinkedList::print()
+{
+    Node* current = head;
+    while (current)
+    {
+        std::cout << current->data << " ";
+        current = current->next;
+    }
+    std::cout << std::endl;
+}
+
+Node* DoublyLinkedList::get_head()
+{
+    return head;
+}
+
+Node* DoublyLinkedList::get_tail()
+{
+    return tail;
+}
+
+void DoublyLinkedList::split_list(Node* pivot)
+{
+    if (head == pivot) {
+        Node* act = head->next;
+        Node* sig = nullptr;
+
+        Node* n_head = pivot;
+        Node* n_tail = pivot;
+
+        pivot->next = nullptr;
+        pivot->prev = nullptr;
+
+        while (act != nullptr) {
+            sig = act->next;    
+            if (act->data < pivot->data) {
+                act->next = n_head;
+                act->prev = n_head->prev;
+                n_head->prev = act;
+                n_head = act;
+            }
+            else {
+                act->prev = n_tail;
+                act->next = n_tail->next;
+                n_tail->next = act;
+                n_tail = act;
+            }
+            act = sig;
+        }
+        head = n_head;
+        tail = n_tail;
+    }
+    else {
+        Node* act = tail->prev;
+        Node* sig = nullptr;
+
+        Node* n_head = pivot;
+        Node* n_tail = pivot;
+
+        pivot->next = nullptr;
+        pivot->prev = nullptr;
+
+        while (act != nullptr) {
+            sig = act->prev;
+            if (act->data < pivot->data) {
+                act->next = n_head;
+                act->prev = n_head->prev;
+                n_head->prev = act;
+                n_head = act;
+            }
+            else {
+                act->prev = n_tail;
+                act->next = n_tail->next;
+                n_tail->next = act;
+                n_tail = act;
+            }
+            act = sig;
+        }
+        head = n_head;
+        tail = n_tail;
+    }
+}
+
+int main()
+{
+    DoublyLinkedList l;
+    l.push_back(43);    l.push_back(67);    l.push_back(34);
+    l.push_back(20);    l.push_back(71);    l.push_back(12);
+    l.push_back(61);    l.push_back(77);    l.push_back(68);
+    l.push_back(3);     l.push_back(26);    l.push_back(70);
+    l.push_back(74);    l.push_back(88);    l.push_back(57);
+    l.print();
+
+    l.split_list(l.get_head()); l.print(); 
+    l.split_list(l.get_tail()); l.print();
+    l.split_list(l.get_head()); l.print();
+    l.split_list(l.get_tail()); l.print();
+
+    return 0;
+}
 
 */
 
@@ -1002,4 +1234,28 @@ int main()
 
 
 /*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+/*
+
+
+
+*/
+
+
+
+
+
+
+
+/*------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+
+
 
