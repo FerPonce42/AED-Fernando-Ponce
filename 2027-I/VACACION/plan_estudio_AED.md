@@ -46,6 +46,8 @@ Cada ficha tiene 4 partes: ANTES DE EMPEZAR (un concepto chico, en papel), BASE 
 
 ## 3. Fichas
 
+-----------------------
+
 ### Ficha 1 · Vector (CVector / XVector)  ✅ CERRADA
 
 ```
@@ -91,6 +93,8 @@ BOSS
 - [x] 26-I preg_xqueue: cola FIFO en O(1), sin std (hecho en frío, 8 min, pasó los 5 tests)
 - [x] Pila en tiempo constante
 
+-----------------------
+
 ### Ficha 2 · ForwardList (CForwardList) ✅ CERRADA
 
 ```
@@ -133,7 +137,9 @@ BOSS
 - [x] 23-II proc1 y proc2 (function objects y polimorfismo)
 - [x] 24-I lista circular simple ordenada: ADD y DEL
 
-### Ficha 3 · Lista doble (CList)
+-----------------------
+
+### Ficha 3 · Lista doble (CList) ✅ CERRADA
 
 ```
  NULL <-[prev|10|next] <-> [prev|20|next] <-> [prev|30|next]-> NULL
@@ -166,8 +172,10 @@ IMPLEMENTA CON UNA LISTA DOBLE
 
 BOSS
 
-- [ ] 24-I lista circular ordenada: ADD y DEL (versión doble, después del split)
-- [ ] 24-II split_list(pivot): menores a un lado, mayores al otro
+- [x] 24-I lista circular ordenada: ADD y DEL (versión doble)
+- [x] 24-II split_list(pivot): menores a un lado, mayores al otro (pivot en head o tail)
+
+-----------------------
 
 ### Ficha 4 · Deque (CDeque / XDeque)
 
@@ -216,6 +224,8 @@ BOSS
 - [ ] 24-I XVector (idea simplificada de deque)
 - [ ] 26-I preg_deque (plantilla del profe: completar la función que falta)
 
+-----------------------
+
 ### Ficha 5 · Stack y Queue (CStack / CQueue)
 
 ```
@@ -251,6 +261,8 @@ BOSS
 - [ ] 24-II CSortedQueue: una cola ordenada usando una sola std::queue
 - [ ] 25-II MyStack y MyQueue sobre deque, y isPalindrome con ambas
 
+-----------------------
+
 ### Ficha 6 · SortedList (XSortedList)
 
 ```
@@ -283,6 +295,8 @@ BOSS
 
 - [ ] 24-I lista circular ordenada: ADD y DEL
 - [ ] Esta ficha es la base del find del BST (ficha 7)
+
+-----------------------
 
 ### Ficha 7 · Árbol binario de búsqueda (XBST)
 
@@ -321,6 +335,8 @@ BOSS
 - [ ] 24-II EsSimetrico
 - [ ] 25-II printRange(min, max) podando ramas
 - [ ] 26-I perímetro del árbol
+
+-----------------------
 
 ### Ficha 8 · Recorridos y profundidad
 
@@ -370,6 +386,8 @@ BOSS
 - [ ] 23-II sobrino_de (usa niveles)
 - [ ] Los semestres pasados: imprimir nodos con hijos, vecinos y k vecinos
 
+-----------------------
+
 ### Ficha 9 · AVL y std::set
 
 ```
@@ -402,6 +420,8 @@ BOSS
 
 - [ ] 23-II podar hasta dejar balance 0
 - [ ] 25-II avl_check: calculateHeights, calculateBalances, checkPathBalances
+
+-----------------------
 
 ### Ficha 10 · Heaps (CHeap<T,Ord>)
 
@@ -439,6 +459,8 @@ BOSS
 - [ ] 23-II CMaxHeap como adaptador de un árbol binario, push en O(lg n)
 - [ ] 24-I MaxHeap ternario
 - [ ] 25-I XMayores: los x mayores sin ordenar ni recorrer todo
+
+-----------------------
 
 ### Ficha 11 · Sparse Matrix (CSparseMatrix<T>)
 
@@ -478,6 +500,8 @@ BOSS
 - [ ] 24-I set y print con lista enlazada de nodos
 - [ ] 24-II constructor, set y get con tabla hash (std::vector + std::list)
 
+-----------------------
+
 ### Ficha 12 · Threads
 
 ```
@@ -514,6 +538,8 @@ BOSS
 - [ ] 25-II suma del árbol con 5 núcleos
 - [ ] 26-II primos con threads
 
+-----------------------
+
 ### Ficha 13 · Hash (CHashTable<T,S,F,Z>)
 
 ```
@@ -548,6 +574,8 @@ IMPLEMENTA CON ESTO
 BOSS
 
 - [ ] 24-II sparse matrix con tabla hash
+
+-----------------------
 
 ### Ficha 14 · Grafos (CGraph<N,E>)
 
