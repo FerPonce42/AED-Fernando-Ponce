@@ -1243,6 +1243,157 @@ int main()
 
 /*
 
+// 2024-I: lista circular DOBLE ordenada
+// Version inventada a partir de la Pregunta 1 del examen 2024-I,
+// porque la original era de FLIST (lista simple).
+// Implementar los metodos ADD y DEL de la clase CircularLinkedList.
+
+#include <iostream>
+using namespace std;
+class node
+{
+public:
+	int data;
+	node* next;
+	node* prev;
+};
+
+class CircularLinkedList
+{
+	node* head = NULL;
+	node* tail = NULL; // Este no vino en lo que Claudia me puso. Pero pense que si.// esto agregué yo para saber siempre donde estan PD: claudia dice que en lugar de tail 
+	// como atributo puede usar head->prev; pues es CIRCULAR... asi que esto es trampa?.. masomenos. pero creo qeu pude implementarlo dentro de la funcion y llamarlo tail y no preocuparme mas.
+public:
+	void add(int value) {
+		
+		node* n = new node(value);
+
+		if (head == nullptr && tail == nullptr) {
+			head = n; tail = n;
+			n->prev = tail; n->next = head;
+			return;
+		}
+
+		if (value < head->data) {
+			n->next = head;
+			n->prev = head->prev;
+			head->prev = n;
+			head = n;
+			tail->next = head;
+		}
+		else {
+			node** p = &(head->next);
+			while ((*p) != head) {
+				if (value > (*p)->data) {
+					p = &((*p)->next);
+				}
+				else {
+					break;
+				}
+			}
+			if (*p == head) {
+				tail = n;
+			}
+			n->prev = (*p)->prev;
+			n->next = *p;
+
+			(*p)->prev = n;
+			*p = n;
+		}
+	}
+
+	//funciones extras solo por si las dudas:
+	void get_tail() {
+		if (tail == nullptr) return;
+		cout << "tail->";cout << tail->data << endl;
+	}
+	void get_head() {
+		if (head == nullptr) return;
+		cout << "head->";cout << head->data << endl;
+	}
+	void del(int value) {
+		node* tmp = head;
+		if (head == nullptr) {
+			return;
+		}
+
+		if (value == head->data && head->next == head) {
+			head = nullptr; tail = nullptr;
+		}
+		else if (value == head->data) {
+			head = head->next;
+			tail->next = head;
+			head->prev = tail;
+		}
+		else {
+
+			if (value == tail->data) {
+				tail = tail->prev;
+			}
+
+			node** p = &(head->next);
+			while (*p !=head && (*p)->data < value) {
+				p = &((*p)->next);
+			}
+
+
+
+			if ((*p)->data == value) {
+				tmp = *p;
+				*p = (*p)->next;
+				(*p)->prev = tmp->prev;
+			}
+			else {
+				return;
+			}
+		}
+		delete tmp;
+	}
+
+	void print()
+	{
+		int cont = 0;
+		node* ptr = head;
+		cout << "head->";
+		while (head && cont < 1)
+		{
+
+			cout << ptr->data << " -> ";
+			ptr = ptr->next;
+			if (ptr == head) cont++;
+		}
+		if (head) cout << ptr->data;
+		cout << " <- head \n ";
+
+	}
+};
+
+int main()
+{
+	int ADD[10] = { 2,4,6,8,10,1,3,5,7,9 };
+	int DEL[10] = { 9,7,5,3,1,10,8,6,4,2 };
+	CircularLinkedList CLL;
+	for (int i = 0; i < 10; i++) {
+		cout << "ADD " << ADD[i] << endl;
+		CLL.add(ADD[i]);
+		CLL.print();
+		CLL.get_head(); // esto agregué yo para saber siempre donde estan 
+		CLL.get_tail();// esto agregué yo para saber siempre donde estan 
+	}
+
+
+	cout << "--------------------------" << endl;
+
+	for (int i = 0; i < 10; i++) {
+		cout << "DEL " << DEL[i] << endl;
+		CLL.del(DEL[i]);
+		CLL.print();
+		CLL.get_head();// esto agregué yo para saber siempre donde estan 
+		CLL.get_tail();// esto agregué yo para saber siempre donde estan 
+	}
+
+
+}
 
 
 */
